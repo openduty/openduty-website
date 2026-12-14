@@ -7,7 +7,7 @@ import {
   Landmark,
   HeartHandshake,
 } from "lucide-react";
-import { Button, DOCS, GITHUB } from "../site";
+import { APP, Button, DOCS, GITHUB } from "../site";
 import { catalog } from "./catalog";
 
 export const metadata = {
@@ -34,7 +34,7 @@ function Network() {
         </linearGradient>
       </defs>
       <ellipse cx="240" cy="160" rx="228" ry="153" fill="url(#grid)" />
-      <g stroke="#223f65" strokeWidth="2">
+      <g stroke="#090b10" strokeWidth="2">
         <path d="M92 79L388 241M92 241L388 79" strokeDasharray="5 6" />
         <circle cx="240" cy="160" r="111" fill="url(#ocean)" />
         <g transform="rotate(-16 240 160)" stroke="#6482aa" strokeWidth="1.5">
@@ -44,7 +44,7 @@ function Network() {
         </g>
         <path
           d="M129 164C20 267 249 182 359 112Q433 61 345 86"
-          stroke="#f65822"
+          stroke="#1555ed"
           strokeWidth="4"
           strokeLinecap="round"
         />
@@ -54,7 +54,7 @@ function Network() {
           y="134"
           width="52"
           height="52"
-          color="#f65822"
+          color="#1555ed"
         />
         {(
           [
@@ -68,7 +68,7 @@ function Network() {
             <circle r="30" cy="4" fill="#bacce5" />
             <circle r="30" fill="white" />
             <Icon x="-15" y="-15" width="30" height="30" strokeWidth={1.7} />
-            <circle cx="22" cy="-20" r="6" fill="#10ac77" stroke="white" />
+            <circle cx="22" cy="-20" r="6" fill="#1555ed" stroke="white" />
           </g>
         ))}
       </g>
@@ -85,14 +85,13 @@ export default function Features() {
             <span className="text-accent">●</span> OpenDuty features
           </p>
           <h1 className="feature-title">
-            Services people
+            Monitoring and
             <br />
-            can <em>count on.</em>
+            <em>on-call.</em>
           </h1>
           <p className="max-w-lg text-lg leading-relaxed text-muted">
-            When a train app fails or a clinic’s booking page goes offline,
-            people need answers. OpenDuty helps teams spot trouble, reach the
-            right responder and keep everyone informed.
+            Follow a failed checkout from the first browser check through
+            escalation, investigation, customer updates and review.
           </p>
         </div>
         <Network />
@@ -163,10 +162,10 @@ export default function Features() {
       </div>
       <section className="rounded-2xl bg-ink px-6 py-14 text-center text-white">
         <h2 className="mb-6 text-3xl font-semibold tracking-tight">
-          What does your community rely on?
+          Start with the service your customers rely on
         </h2>
-        <Button href="/#self-host">
-          Start monitoring <ArrowRight size={16} />
+        <Button href={APP}>
+          Get started <ArrowRight size={16} />
         </Button>
       </section>
     </main>

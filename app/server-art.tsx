@@ -4,12 +4,12 @@ function Unit({ y, active = false }: { y: number; active?: boolean }) {
   return (
     <g
       transform={`translate(300 ${y})`}
-      stroke="#192f4c"
+      stroke="#090b10"
       strokeWidth="1.6"
       strokeLinejoin="round"
     >
       <path
-        fill={active ? "url(#orange)" : "url(#metal)"}
+        fill={active ? "url(#blue)" : "url(#metal)"}
         d="M-148 0H148V34Q148 42 138 47L12 112Q0 118 -12 112L-138 47Q-148 42 -148 34Z"
       />
       <path
@@ -28,12 +28,12 @@ function Unit({ y, active = false }: { y: number; active?: boolean }) {
             key={x}
             cx={x}
             r="3.5"
-            fill={active ? "#fff" : x ? "#fff" : "#ff6029"}
+            fill={active ? "#fff" : x ? "#fff" : "#1555ed"}
           />
         ))}
-        <rect x="49" y="-4" width="69" height="8" rx="4" fill="#203551" />
+        <rect x="49" y="-4" width="69" height="8" rx="4" fill="#090b10" />
         <path
-          stroke={active ? "#fff" : "#ff693c"}
+          stroke={active ? "#fff" : "#1555ed"}
           strokeWidth="3"
           d="M54 0h19"
         />
@@ -47,7 +47,7 @@ function Unit({ y, active = false }: { y: number; active?: boolean }) {
             width="2.8"
             height="16"
             stroke="none"
-            fill="#203551"
+            fill="#090b10"
             rx="1.4"
           />
         ))}
@@ -66,11 +66,11 @@ export function ServerArt({ failed }: { failed: boolean }) {
           <stop offset=".54" stopColor="#92a6c3" />
           <stop offset="1" stopColor="#c0cfe4" />
         </linearGradient>
-        <linearGradient id="orange">
-          <stop stopColor="#ff692e" />
-          <stop offset=".46" stopColor="#ff8947" />
-          <stop offset=".54" stopColor="#e44410" />
-          <stop offset="1" stopColor="#ff6424" />
+        <linearGradient id="blue">
+          <stop stopColor="#1555ed" />
+          <stop offset=".46" stopColor="#699dff" />
+          <stop offset=".54" stopColor="#1138b9" />
+          <stop offset="1" stopColor="#1555ed" />
         </linearGradient>
         <linearGradient id="lid" x2="1" y2="1">
           <stop stopColor="white" />
@@ -109,19 +109,19 @@ export function ServerArt({ failed }: { failed: boolean }) {
           className="packet probe"
           pathLength="1"
           d="M92 159v39l108 56"
-          stroke="#f65822"
+          stroke="#1555ed"
         />
         <path
           className="packet result"
           pathLength="1"
           d="M393 220l113-59v-38"
-          stroke={failed ? "#e14b22" : "#0a996e"}
+          stroke={failed ? "#090b10" : "#1555ed"}
         />
         <path
           className="packet page"
           pathLength="1"
           d="M392 252l119 62"
-          stroke="#f65822"
+          stroke="#1555ed"
         />
       </g>
       <path
@@ -142,7 +142,7 @@ export function ServerArt({ failed }: { failed: boolean }) {
         className="heartbeat"
         pathLength="1"
         d="m239 158 37-19 -16-23 74 28 -21-27 46-24"
-        stroke="#fb571d"
+        stroke="#1555ed"
         strokeWidth="9"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -154,9 +154,9 @@ export function ServerArt({ failed }: { failed: boolean }) {
             506,
             91,
             failed ? AlertTriangle : Check,
-            failed ? "#e14b22" : "#0a996e",
+            failed ? "#090b10" : "#1555ed",
           ],
-          [511, 279, Bell, "#f35a20"],
+          [511, 279, Bell, "#1555ed"],
         ] as const
       ).map(([x, y, Icon, color]) => (
         <g key={String(x)} transform={`translate(${x} ${y})`}>
@@ -164,10 +164,10 @@ export function ServerArt({ failed }: { failed: boolean }) {
             cy="4"
             r="32"
             fill="#dbe4f3"
-            stroke="#263e61"
+            stroke="#090b10"
             strokeWidth="1.6"
           />
-          <circle r="32" fill="white" stroke="#263e61" strokeWidth="1.6" />
+          <circle r="32" fill="white" stroke="#090b10" strokeWidth="1.6" />
           <circle
             className={`halo node-${x}`}
             r="32"
@@ -185,7 +185,7 @@ export function ServerArt({ failed }: { failed: boolean }) {
           />
         </g>
       ))}
-      <g fill="#ff6329" stroke="#fff" strokeWidth="2">
+      <g fill="#1555ed" stroke="#fff" strokeWidth="2">
         <circle cx="110" cy="344" r="6" />
         <circle cx="92" cy="198" r="5" />
         <circle cx="506" cy="161" r="5" />

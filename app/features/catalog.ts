@@ -1,5 +1,7 @@
 import {
   Activity,
+  Route,
+  Search,
   BellRing,
   CalendarDays,
   MessagesSquare,
@@ -11,6 +13,7 @@ type Category = {
   id: string;
   icon: typeof Activity;
   label: string;
+  summary: string;
   title: string;
   example: string;
   features: [name: string, description: string, guide: string][];
@@ -21,9 +24,10 @@ export const catalog: Category[] = [
     id: "monitoring",
     icon: Activity,
     label: "Monitoring",
-    title: "Catch failures where people feel them",
+    summary: "Check APIs, databases and scheduled jobs from public regions or your own network.",
+    title: "Confirm outages across locations",
     example:
-      "A transit app can work at headquarters while riders across town see errors. Checks from several networks can reveal which riders are affected.",
+      "One region reports a checkout error. With a two-location threshold, you can see the partial failure before a second region confirms the outage.",
     features: [
       [
         "Distributed checks",
@@ -58,12 +62,34 @@ export const catalog: Category[] = [
     ],
   },
   {
+    id: "journeys",
+    icon: Route,
+    label: "User journeys",
+    summary: "Run a real browser through checkout or test a sequence of authenticated API requests.",
+    title: "Test the steps a customer takes",
+    example:
+      "Your storefront returns HTTP 200, but the Pay button does nothing. A browser check can catch the missing confirmation and show you the screen where it stopped.",
+    features: [
+      [
+        "Browser journeys",
+        "Use the Chrome runner to open pages, fill in forms, click buttons and check for expected text. Review step timings and screenshots when a step fails.",
+        "browser-journeys",
+      ],
+      [
+        "Multi-step HTTP checks",
+        "Sign in once and reuse cookies across requests to the same site. Pass a token or order ID from one response into the next request.",
+        "journeys",
+      ],
+    ],
+  },
+  {
     id: "routing",
     icon: BellRing,
     label: "Alert routing",
-    title: "Turn repeated alerts into one response",
+    summary: "Group repeated alerts, filter expected failures and escalate unanswered pages.",
+    title: "Route checkout failures to the right team",
     example:
-      "When a university opens enrollment, hundreds of failed requests can point to one database problem. Grouping gives the team one incident to work on while students wait.",
+      "A burst of payment errors can generate hundreds of alerts. Group them by service so the payments team gets one incident to investigate.",
     features: [
       [
         "Incoming alerts",
@@ -91,9 +117,10 @@ export const catalog: Category[] = [
     id: "on-call",
     icon: CalendarDays,
     label: "On-call",
-    title: "Share the responsibility for staying online",
+    summary: "Schedule rotations, swap shifts and acknowledge incidents in Slack or Telegram.",
+    title: "Keep shifts covered",
     example:
-      "A volunteer running a community helpline can swap a shift before a family commitment. The next alert reaches the person who agreed to cover.",
+      "The primary responder is away today. A temporary override sends the checkout page to their replacement without changing the rest of the rotation.",
     features: [
       [
         "Rotations and handoffs",
@@ -128,13 +155,50 @@ export const catalog: Category[] = [
     ],
   },
   {
+    id: "investigation",
+    icon: Search,
+    label: "Investigation",
+    summary: "Compare related incidents, inspect recent changes and find fixes from past outages.",
+    title: "See what changed before the alert",
+    example:
+      "Checkout and payments fail minutes apart. Check whether both depend on the same database, then compare the latest deployment with the first error.",
+    features: [
+      [
+        "Related incidents",
+        "Review suggestions based on timing, dependencies and shared infrastructure. You decide whether to link, merge or dismiss them. Suggestions alone never suppress a page.",
+        "related-incidents",
+      ],
+      [
+        "Read-only investigation",
+        "An optional investigator collects logs, metrics, pod restarts and recent deployments while paging continues. Each finding includes the query used to collect it.",
+        "investigator",
+      ],
+      [
+        "Past resolutions",
+        "Search resolved incidents for similar symptoms. Read the previous fix, review notes and service runbook alongside the current incident.",
+        "similar-incidents",
+      ],
+      [
+        "Slack incident channels",
+        "Automatically open a dedicated channel for qualifying incidents so responders can coordinate while the normal paging policy runs.",
+        "slack-incident-channels",
+      ],
+    ],
+  },
+  {
     id: "status",
     icon: MessagesSquare,
     label: "Status pages",
-    title: "Tell people what’s happening",
+    summary: "Publish customer updates by email and SMS or keep an internal page for staff.",
+    title: "Keep customers and staff informed",
     example:
-      "If an appointment portal goes down, a clinic can post a phone booking option and notify patients when online scheduling returns. Patients can make plans without repeatedly refreshing the page.",
+      "Mark checkout as degraded while browsing stays available. Customers can subscribe to recovery updates, and support staff can follow a private page.",
     features: [
+      [
+        "Private status pages",
+        "Limit access to signed-in members of your organization. Share internal outages and maintenance windows with staff.",
+        "private-status-pages",
+      ],
       [
         "Public status pages",
         "Publish service components on a custom domain. Show degraded service, major outages or maintenance automatically while keeping internal incident evidence private.",
@@ -161,10 +225,16 @@ export const catalog: Category[] = [
     id: "learning",
     icon: ChartNoAxesCombined,
     label: "Reliability & reviews",
+    summary: "Track error budgets, recurring incidents and after-hours pages in weekly reports.",
     title: "Find the patterns behind outages",
     example:
-      "A public benefits team could spot recurring failures near an application deadline, compare them with recent releases and prioritize a fix before the next filing period.",
+      "The weekly report shows how often checkout failed and who got paged after hours. Use that history to decide which recurring failure to fix first.",
     features: [
+      [
+        "Weekly reliability report",
+        "Compare incident counts with the previous period, spot repeated failures and see how many pages arrived outside working hours. Read the report in OpenDuty or by email.",
+        "weekly-reliability-report",
+      ],
       [
         "Reliability targets",
         "Set a service level objective for a check. Track the remaining allowance for failures and alert when errors consume that budget too quickly.",
@@ -201,9 +271,10 @@ export const catalog: Category[] = [
     id: "platform",
     icon: Server,
     label: "Deployment & access",
-    title: "Run it on your own terms",
+    summary: "Self-host with PostgreSQL, manage checks in Terraform and connect your identity provider.",
+    title: "Run OpenDuty on your infrastructure",
     example:
-      "A small nonprofit can start with one server. As more partners depend on its service, the team can add agents and replicas while keeping incident records on infrastructure it controls.",
+      "Deploy the checkout monitor alongside your service with Terraform. Install an agent inside your network to check the private database it depends on.",
     features: [
       [
         "Open-source deployment",
@@ -224,6 +295,16 @@ export const catalog: Category[] = [
         "Identity and access",
         "Protect accounts with two-factor authentication and connect an existing identity provider through OpenID Connect single sign-on.",
         "authentication",
+      ],
+      [
+        "Terraform provider",
+        "Manage services, escalation policies and basic HTTP checks in version control. Review changes alongside your infrastructure code.",
+        "terraform",
+      ],
+      [
+        "MCP server",
+        "Read incidents, add notes and acknowledge pages from your editor. Your coding agent uses its own token with the same permissions and audit trail as the API.",
+        "mcp",
       ],
       [
         "REST API and automation",

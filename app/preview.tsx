@@ -131,7 +131,7 @@ function Preview({
       <div className="flex items-center justify-between border-b border-line px-4 py-5 sm:px-7">
         <h2 className="flex items-center gap-3 font-semibold tracking-tight sm:text-lg">
           <span
-            className={`size-2.5 rounded-full ring-5 ${down ? "bg-red-500 ring-red-500/15" : partial ? "bg-orange-400 ring-orange-400/15" : "bg-ok ring-ok/12"}`}
+            className={`size-2.5 rounded-full ring-5 ${down ? "bg-ink ring-ink/15" : partial ? "bg-blue-300 ring-blue-300/15" : "bg-ok ring-ok/12"}`}
           />
           {status}
         </h2>
@@ -166,12 +166,12 @@ function Preview({
                 key={i}
                 className={
                   row === 0 && ((i === 67 && down) || (i === 66 && recovered))
-                    ? "bg-red-500"
+                    ? "bg-ink"
                     : row === 0 && partial && i === 67
-                      ? "bg-orange-400"
+                      ? "bg-blue-300"
                       : row !== 1 && i === (row * 17 + 10 + period * 8) % 68
-                        ? "bg-orange-400"
-                        : "bg-[#30bc89]"
+                        ? "bg-blue-300"
+                        : "bg-blue-500"
                 }
               />
             ))}

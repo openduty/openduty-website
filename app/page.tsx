@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Terminal } from "lucide-react";
-import { GITHUB, DOCS, Button } from "./site";
+import { catalog } from "./features/catalog";
+import { APP, GITHUB, DOCS, Button } from "./site";
 import { IncidentDemo } from "./preview";
 
 const compare = [
@@ -30,8 +31,8 @@ const plans = [
       "Custom-domain status pages",
       "Email support",
     ],
-    cta: "Cloud inquiries",
-    href: GITHUB + "/issues",
+    cta: "Get started",
+    href: APP,
     featured: true,
   },
   {
@@ -76,12 +77,12 @@ export default function Home() {
                 of <em>downtime.</em>
               </h1>
               <p className="max-w-[460px] text-lg leading-relaxed text-muted">
-                Open-source uptime monitoring, on-call paging, and public status
-                pages. Run OpenDuty on your own servers or let us host it for
-                you.
+                Test your API and checkout flow, page the on-call engineer, and
+                keep customers informed on a status page. Self-host OpenDuty or
+                use our cloud.
               </p>
               <div className="mt-8 flex gap-3">
-                <Button href="#pricing" primary>
+                <Button href={APP} primary>
                   Get started <ArrowRight size={18} />
                 </Button>
                 <Button href="#self-host">
@@ -92,19 +93,37 @@ export default function Home() {
           </IncidentDemo>
         </div>
 
-        <div className="border-y border-line bg-sand">
-          <div className="mx-auto flex flex-wrap items-center justify-between max-w-6xl gap-5 px-6 py-10">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              From the first failed check to the final update
-            </h2>
-            <Link
-              className="inline-flex items-center gap-2 font-medium hover:underline"
-              href="/features"
-            >
-              Explore all features <ArrowRight size={18} />
-            </Link>
+        <section className="border-y border-line bg-sand">
+          <div className="mx-auto max-w-6xl px-6 py-16">
+            <div className="flex flex-wrap items-center justify-between gap-5">
+              <h2 className="text-3xl font-semibold tracking-tight">
+                From the first failed check to the final update
+              </h2>
+              <Link
+                className="inline-flex items-center gap-2 font-medium text-accent hover:underline"
+                href="/features"
+              >
+                Explore all features <ArrowRight size={18} />
+              </Link>
+            </div>
+            <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {catalog.map(({ id, icon: Icon, label, summary }) => (
+                <Link
+                  key={id}
+                  href={`/features#${id}`}
+                  className="group border-t border-line pt-5 hover:border-accent"
+                >
+                  <Icon className="text-accent" size={25} />
+                  <h3 className="mt-4 flex items-center gap-2 font-semibold group-hover:text-accent">
+                    {label}
+                    <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-muted">{summary}</p>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
+        </section>
         <section
           id="self-host"
           className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 lg:grid-cols-2"
@@ -134,7 +153,7 @@ $ export OPENDUTY_ADMIN_PASSWORD
 $ printf "Admin password: "; read -rs OPENDUTY_ADMIN_PASSWORD
 $ docker compose up --build
 
-# Open http://localhost:8080/login`}
+# Open http://localhost:8080/`}
           </pre>
         </section>
 
@@ -180,8 +199,7 @@ $ docker compose up --build
             Simple pricing
           </h2>
           <p className="mt-3 text-center text-muted">
-            Self-host for free, or ask about hosting in our public GitHub
-            issues.
+            Run OpenDuty yourself for free or get started with OpenDuty Cloud.
           </p>
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
             {plans.map((p) => (
@@ -215,14 +233,14 @@ $ docker compose up --build
         <section className="mx-auto max-w-6xl px-6 pb-24">
           <div className="rounded-2xl bg-ink px-8 py-16 text-center text-paper">
             <h2 className="text-3xl font-semibold tracking-tight">
-              Start monitoring in two minutes
+              Monitor your first service
             </h2>
             <p className="mt-3 text-sand/70">
               From €10 per month, or self-host for free.
             </p>
             <div className="mt-8 flex justify-center">
-              <Button href="#pricing">
-                Choose a plan <ArrowRight size={16} />
+              <Button href={APP}>
+                Get started <ArrowRight size={16} />
               </Button>
             </div>
           </div>

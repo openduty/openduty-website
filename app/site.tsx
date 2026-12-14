@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
+
+export const APP = "https://app.openduty.com";
 export const GITHUB = "https://github.com/openduty/openduty";
 export const DOCS = `${GITHUB}/wiki`;
 
@@ -30,7 +32,7 @@ export function Button({
       href={href}
       className={`inline-flex gap-2 items-center justify-center rounded-lg px-5 py-3 text-sm font-medium transition-colors ${
         primary
-          ? "bg-ink text-paper hover:bg-accent-dark"
+          ? "bg-accent text-paper hover:bg-accent-dark"
           : "border border-line bg-paper text-ink hover:bg-sand"
       }`}
     >
@@ -59,7 +61,7 @@ export function Header() {
           >
             <Github size={18} /> GitHub
           </a>
-          <Button href="/#pricing" primary>
+          <Button href={APP} primary>
             Get started <ArrowRight size={16} />
           </Button>
         </div>

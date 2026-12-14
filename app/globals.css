@@ -4,11 +4,11 @@
   --color-paper: #fff;
   --color-sand: #f5f8fc;
   --color-line: #dce3ed;
-  --color-ink: #102441;
-  --color-muted: #52637b;
-  --color-accent: #f65822;
-  --color-accent-dark: #253e63;
-  --color-ok: #10ac77;
+  --color-ink: #090b10;
+  --color-muted: #495467;
+  --color-accent: #1555ed;
+  --color-accent-dark: #103cbb;
+  --color-ok: #1555ed;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -26,7 +26,7 @@ body {
   font-family: var(--font-sans), sans-serif;
 }
 nav a:not(.inline-flex):hover {
-  color: #d54917;
+  color: var(--color-accent);
 }
 .hero {
   display: grid;
@@ -55,13 +55,6 @@ em {
 .hero .inline-flex:not(.rounded-full) {
   padding: 15px 24px;
   font-size: 16px;
-}
-.hero .bg-ink {
-  background: #f45620;
-  box-shadow: inset 0 0 0 1px #e64916;
-}
-.hero .bg-ink:hover {
-  background: #d9400d;
 }
 .preview {
   border: 1px solid var(--color-line);
