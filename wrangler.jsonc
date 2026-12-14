@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "openduty-website",
+  "compatibility_date": "2026-12-08",
+  "build": {
+    "command": "npm run build:workers"
+  },
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
