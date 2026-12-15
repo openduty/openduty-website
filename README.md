@@ -208,3 +208,7 @@ ORDER BY day DESC
 ---
 
 [Report a website issue](https://github.com/openduty/openduty-website/issues/new) · [Website roadmap](https://github.com/openduty/openduty-website/issues/10) · [OpenDuty core](https://github.com/openduty/openduty)
+
+### Cloud activity
+
+`GET /api/activity` provides the homepage with the number of check results recorded in the last 24 hours, the current number of enabled monitors and a UTC measurement timestamp. Each reporting agent contributes its own results. The website Worker needs the encrypted `ACTIVITY_TOKEN` secret. The upstream service caches counts for a minute and the edge caches public responses for 15 seconds. The homepage refreshes once per minute while visible and hides the panel if the service is unavailable.

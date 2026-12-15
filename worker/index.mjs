@@ -1,3 +1,4 @@
+import { activity } from "./activity.mjs";
 import { count, browserEvent } from "./events.mjs";
 import { uptimeBadge } from "../app/tools/badge.mjs";
 import { locations, selection, compare } from "./regions.mjs";
@@ -166,6 +167,7 @@ const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path === "/api/activity") return activity(request, env);
     if (path.startsWith("/badges/uptime/")) {
       const match =
         /^\/badges\/uptime\/(24h|7d|30d|90d|365d)\/(\d{1,3}(?:\.\d{1,5})?)\.svg$/.exec(

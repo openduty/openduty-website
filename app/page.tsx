@@ -1,3 +1,4 @@
+import { CloudActivity } from "./activity";
 import Link from "next/link";
 import { ArrowRight, Terminal } from "lucide-react";
 import { catalog } from "./features/catalog";
@@ -105,6 +106,7 @@ export default function Home() {
               </div>
             </div>
           </IncidentDemo>
+          <CloudActivity />
           <section className="mt-16">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-3xl font-semibold tracking-tight">Check your website for free</h2>
