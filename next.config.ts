@@ -7,6 +7,20 @@ const nextConfig: NextConfig = {
   // Cloudflare serves the same headers via public/_headers.
   headers: workers ? undefined : () => [
     {
+      source: "/.well-known/ai-catalog.json",
+      headers: [
+        { key: "Content-Type", value: "application/json" },
+        { key: "Access-Control-Allow-Origin", value: "*" },
+      ],
+    },
+    {
+      source: "/.well-known/oauth-:document(protected-resource|authorization-server)",
+      headers: [
+        { key: "Content-Type", value: "application/json" },
+        { key: "Access-Control-Allow-Origin", value: "*" },
+      ],
+    },
+    {
       source: "/.well-known/api-catalog",
       headers: [
         {

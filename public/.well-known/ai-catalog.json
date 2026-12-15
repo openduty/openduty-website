@@ -1,0 +1,53 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "identifier": "https://openduty.com/",
+    "displayName": "OpenDuty"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:openduty.com:server:incident-management",
+      "displayName": "OpenDuty incident management MCP server card",
+      "type": "application/json",
+      "url": "https://openduty.com/.well-known/mcp/server-card.json",
+      "representativeQueries": [
+        "Which incidents are open right now?",
+        "Who is on call for the payments service?",
+        "Acknowledge this incident and add a note for the next responder."
+      ]
+    },
+    {
+      "identifier": "urn:air:openduty.com:api:openapi",
+      "displayName": "OpenDuty REST API OpenAPI schema",
+      "type": "application/json",
+      "url": "https://app.openduty.com/api/v1/openapi.json",
+      "representativeQueries": [
+        "Which API endpoint lists on-call schedules?",
+        "What fields do I need to resolve an incident through the API?",
+        "Which API operations accept automation tokens?"
+      ]
+    },
+    {
+      "identifier": "urn:air:openduty.com:skill:incident-review",
+      "displayName": "OpenDuty incident review skill",
+      "type": "text/markdown",
+      "url": "https://openduty.com/.well-known/agent-skills/openduty-incident-review/SKILL.md",
+      "representativeQueries": [
+        "Summarize this incident for the next shift.",
+        "Which checks failed before the incident started?",
+        "What changed around the time of this outage?"
+      ]
+    },
+    {
+      "identifier": "urn:air:openduty.com:skill:search",
+      "displayName": "OpenDuty product search skill",
+      "type": "text/markdown",
+      "url": "https://openduty.com/.well-known/agent-skills/openduty-search/SKILL.md",
+      "representativeQueries": [
+        "How do I swap an on-call shift in OpenDuty?",
+        "What does hosted OpenDuty cost?",
+        "Can I run OpenDuty on my own infrastructure?"
+      ]
+    }
+  ]
+}
