@@ -1,0 +1,28 @@
+{
+  "issuer": "https://openduty.com",
+  "service_documentation": "https://openduty.com/auth.md",
+  "scopes_supported": [
+    "read",
+    "ack",
+    "snooze",
+    "note",
+    "resolve"
+  ],
+  "grant_types_supported": [],
+  "response_types_supported": [],
+  "agent_auth": {
+    "skill": "https://openduty.com/auth.md",
+    "register_uri": "https://app.openduty.com/api/v1/automation-agents",
+    "identity_types_supported": [
+      "automation_agent"
+    ],
+    "automation_agent": {
+      "credential_types_supported": [
+        "bearer_token"
+      ],
+      "requires_organization_admin": true,
+      "revocation_uri_template": "https://app.openduty.com/api/v1/automation-agents/{id}",
+      "revocation_method": "DELETE"
+    }
+  }
+}

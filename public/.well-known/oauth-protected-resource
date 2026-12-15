@@ -1,0 +1,18 @@
+{
+  "resource": "https://openduty.com",
+  "resource_name": "OpenDuty",
+  "resource_documentation": "https://openduty.com/auth.md",
+  "authorization_servers": [
+    "https://openduty.com"
+  ],
+  "scopes_supported": [
+    "read",
+    "ack",
+    "snooze",
+    "note",
+    "resolve"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ]
+}

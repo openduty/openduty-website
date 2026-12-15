@@ -7,18 +7,31 @@ server. Ask an organization owner or administrator to register your agent.
 Only they can use the registration endpoint. OpenDuty issues a scoped bearer
 token directly, without an OAuth exchange or a separate claim step.
 
-The following Auth.md fields describe OpenDuty's administrator-managed
-provisioning method. They are specific to OpenDuty.
+## Discover registration metadata
+
+Fetch the [protected resource metadata](https://openduty.com/.well-known/oauth-protected-resource)
+and follow its issuer to the [authorization server metadata](https://openduty.com/.well-known/oauth-authorization-server).
+Both documents are public. Keep credentials off the discovery site.
+
+OpenDuty uses the custom `automation_agent` identity type. Only an authenticated
+organization owner or administrator can issue or revoke credentials. If your
+client requires automated registration, stop and request administrator provisioning.
 
 ```json
 {
   "agent_auth": {
     "skill": "https://openduty.com/auth.md",
     "register_uri": "https://app.openduty.com/api/v1/automation-agents",
-    "identity_types_supported": ["automation_agent"],
+    "identity_types_supported": [
+      "automation_agent"
+    ],
     "automation_agent": {
-      "credential_types_supported": ["bearer_token"],
-      "requires_organization_admin": true
+      "credential_types_supported": [
+        "bearer_token"
+      ],
+      "requires_organization_admin": true,
+      "revocation_uri_template": "https://app.openduty.com/api/v1/automation-agents/{id}",
+      "revocation_method": "DELETE"
     }
   }
 }
