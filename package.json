@@ -9,6 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "build:workers": "BUILD_TARGET=workers next build",
+    "postbuild:workers": "node scripts/markdown.mjs",
     "deploy": "wrangler deploy",
     "start": "next start",
     "lint": "eslint"
@@ -28,6 +29,8 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
     "typescript": "^5",
     "wrangler": "^4.173.1"
   }
