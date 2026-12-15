@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { postmortem, snapshot, states } from "./planning.mjs";
 
+import { track, useGeneratorMetrics } from "../track";
 import options from "./options.json";
 import { Download, Copy, Plus } from "lucide-react";
 
@@ -40,6 +41,7 @@ function save(name: string, text: string) {
           : "text/markdown;charset=utf-8",
     }),
   );
+  track("export", name.endsWith(".md") ? "postmortem" : "statuspage");
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -52,6 +54,7 @@ function CopyText({ value }: { value: string }) {
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);
+          track("export", "postmortem");
           set("Copied");
         } catch {
           set("Select text to copy");
@@ -142,6 +145,10 @@ export function Generator({ status }: { status: boolean }) {
     return () => cancelAnimationFrame(frame);
   }, [status]);
   const result = preview(data, status);
+  const activity = useGeneratorMetrics(
+    status ? "statuspage" : "postmortem",
+    !result.error,
+  );
   const internal = data.audience === "Internal";
   const rows = (data.components || "").split("\n");
   function change(i: number, name: string, state: string) {
@@ -150,7 +157,14 @@ export function Generator({ status }: { status: boolean }) {
     update("components", next.join("\n"));
   }
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
+    <div
+      onChangeCapture={() => activity()}
+      onClickCapture={(e) => {
+        if (e.target instanceof Element && e.target.closest("button"))
+          activity(true);
+      }}
+      className="grid items-start gap-6 lg:grid-cols-2"
+    >
       <section className="grid min-w-0 gap-4 rounded-2xl border border-line p-5">
         <h2 className="text-xl font-semibold">
           {status ? "Public details" : "Incident details"}

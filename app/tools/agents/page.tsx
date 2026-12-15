@@ -2,7 +2,11 @@ import { example } from "../cron";
 import Link from "next/link";
 import catalog from "../catalog.json";
 import options from "../options.json";
-export const metadata = { title: "Free tools API and MCP server | OpenDuty" };
+import { canonical } from "../../seo";
+export const metadata = {
+  ...canonical("/tools/agents"),
+  title: "Free tools API and MCP server | OpenDuty",
+};
 export default function Agents() {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-14">

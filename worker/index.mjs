@@ -1,3 +1,5 @@
+import { count, browserEvent } from "./events.mjs";
+import { uptimeBadge } from "../app/tools/badge.mjs";
 import { locations, selection, compare } from "./regions.mjs";
 import catalog from "../app/tools/catalog.json" with { type: "json" };
 import { mcp, openapi, schema } from "./agents.mjs";
@@ -164,6 +166,31 @@ const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path.startsWith("/badges/uptime/")) {
+      const match =
+        /^\/badges\/uptime\/(24h|7d|30d|90d|365d)\/(\d{1,3}(?:\.\d{1,5})?)\.svg$/.exec(
+          path,
+        );
+      if (
+        !match ||
+        Number(match[2]) > 100 ||
+        !["GET", "HEAD"].includes(request.method)
+      )
+        return new Response(null, { status: 404 });
+      const { svg } = uptimeBadge({
+        period: match[1],
+        availability: Number(match[2]),
+      });
+      return new Response(request.method === "HEAD" ? null : svg, {
+        headers: {
+          "Content-Type": "image/svg+xml",
+          "Cache-Control": "public, max-age=86400",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "default-src 'none'",
+          "X-Robots-Tag": "noindex",
+        },
+      });
+    }
     if (path === "/api/tools/locations" && request.method === "GET")
       return reply({
         locations: locations(env).map((p) => ({
@@ -178,6 +205,7 @@ const worker = {
         tools: catalog.map((t) => ({ ...t, inputSchema: schema(t) })),
       });
     if (
+      path !== "/api/events" &&
       path !== "/mcp" &&
       path !== "/api/tools" &&
       !path.startsWith("/api/tools/")
@@ -214,7 +242,23 @@ const worker = {
     } catch {
       return reply({ error: "Invalid JSON." }, 400);
     }
-    const run = (input) => execute(input, env, request);
+    if (path === "/api/events") return browserEvent(request, env, body);
+    const run = async (input) => {
+      const channel =
+        path === "/mcp"
+          ? "mcp"
+          : path === "/api/tools" &&
+              request.headers.get("origin") === url.origin
+            ? "browser"
+            : "api";
+      const measure = !(
+        channel === "browser" && request.headers.get("x-od-private") === "1"
+      );
+      if (measure) count(env, channel, input?.tool, "start");
+      const response = await execute(input, env, request);
+      if (measure && response.ok) count(env, channel, input?.tool, "success");
+      return response;
+    };
     if (path === "/mcp") return mcp(body, run);
     return run(
       path === "/api/tools"

@@ -1,3 +1,4 @@
+import { uptimeBadge } from "../app/tools/badge.mjs";
 import { preview, simulate } from "../app/tools/cron.ts";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import resolvers from "../app/tools/resolvers.json" with { type: "json" };
@@ -7,6 +8,7 @@ import { InputError, postmortem, snapshot } from "../app/tools/planning.mjs";
 export { InputError };
 
 export function calculate(input) {
+  if (input.tool === "badge") return uptimeBadge(input);
   if (input.tool === "postmortem") return postmortem(input);
   if (input.tool === "statuspage") return snapshot(input);
   if (input.tool === "cron") {

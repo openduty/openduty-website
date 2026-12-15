@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "uptimerobot",
+    "name": "UptimeRobot",
+    "title": "When is it worth moving off the free tier?",
+    "summary": "Start with the longest outage you can afford to miss. A five-minute polling interval and a one-minute interval give you very different evidence for a two-minute incident.",
+    "source": "https://help.uptimerobot.com/en/articles/11604710-who-should-use-uptimerobot-s-free-plan",
+    "sourceName": "UptimeRobot free plan guide",
+    "rows": [
+      [
+        "Starting point",
+        "The free plan includes 50 monitors with five-minute checks.",
+        "Run the open-source edition on your infrastructure or choose managed hosting."
+      ],
+      [
+        "Endpoint test",
+        "Start with HTTP, keyword, port or ping checks.",
+        "Set the expected HTTP status and check a response field or keyword."
+      ],
+      [
+        "When a check fails",
+        "Use the alert destination configured for the monitor.",
+        "Associate checks with a service, on-call schedule and escalation policy."
+      ]
+    ],
+    "trial": "Try a five-minute check against a staging endpoint. Make it return HTTP 503 for two minutes between polls. Repeat with a one-minute check. Record the first observation, alert time and recovery time. For one endpoint, the change raises scheduled requests from 288 to 1,440 per day.",
+    "question": "Should I migrate if I only monitor a few public sites?",
+    "answer": "If five-minute checks and your current alerts cover the risk, keeping the existing monitors is reasonable. Pilot OpenDuty when you need checks from a private network or an escalation path for unacknowledged alerts.",
+    "tool": "is-it-down",
+    "action": "Check a public endpoint"
+  },
+  {
+    "slug": "better-stack",
+    "name": "Better Stack",
+    "title": "How many people need to respond to incidents?",
+    "summary": "Separate responders from people who only need updates. Then compare the cost of monitoring, paging and keeping logs for those two groups.",
+    "source": "https://betterstack.com/pricing",
+    "sourceName": "Better Stack pricing and responder access",
+    "rows": [
+      [
+        "Team access",
+        "Responder access covers on-call work, incident management, monitoring and status pages.",
+        "Map services to responders and schedules. A public status page lets customers read updates."
+      ],
+      [
+        "Observability",
+        "Logs, metrics and traces are available in the Better Stack product suite.",
+        "Use checks and incident timelines alongside your existing observability system."
+      ],
+      [
+        "Scheduled jobs",
+        "Heartbeats monitor expected job completions.",
+        "Start, success and failure pings track missing or long-running jobs."
+      ]
+    ],
+    "trial": "For a team of 12 with four people on call, list the actions each person needs. Price four responders and the appropriate access for eight readers. Include log retention and call volume. For self-hosted OpenDuty, budget for servers, message delivery, backups and maintenance. Run one job through both heartbeat systems before changing routing.",
+    "question": "Can we move monitoring and keep our log platform?",
+    "answer": "Yes. Recreate one monitor in a test service, keep logs flowing to the existing destination and document how responders find the relevant logs. Check for duplicate notifications before switching the rest.",
+    "tool": "cron-tester",
+    "action": "Simulate a missed heartbeat"
+  },
+  {
+    "slug": "uptime-kuma",
+    "name": "Uptime Kuma",
+    "title": "Do you need a single monitor or a response workflow?",
+    "summary": "Both projects can run on your own hardware. Test how each one handles a private service failure while the primary responder is away.",
+    "source": "https://github.com/louislam/uptime-kuma",
+    "sourceName": "Uptime Kuma project and setup guide",
+    "rows": [
+      [
+        "Hosting",
+        "Self-host the monitoring dashboard and protect its persistent data.",
+        "Run OpenDuty yourself or use a hosted service with agents in your network."
+      ],
+      [
+        "Private checks",
+        "The monitoring instance needs network access to the target.",
+        "Select the agent for the target network using labels."
+      ],
+      [
+        "Incident updates",
+        "Configure notification integrations and status pages.",
+        "Route alerts through schedules and escalation policies, then record a timeline and review."
+      ]
+    ],
+    "trial": "Choose a private staging service and run an agent on its network. Verify DNS and the expected response from that agent. Trigger one controlled failure and leave the first notification unacknowledged. Confirm that the backup responder receives the escalation and that the incident resolves on recovery.",
+    "question": "Do I have to expose private targets to the internet?",
+    "answer": "No. Run a self-hosted agent where it can reach the target and select it explicitly. Keep private hostnames and credentials out of public diagnostic tools.",
+    "tool": "incident-postmortem-generator",
+    "action": "Draft an incident review"
+  }
+]

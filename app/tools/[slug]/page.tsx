@@ -1,3 +1,6 @@
+import { Badge } from "../badge";
+import { canonical, JsonLd, origin } from "../../seo";
+import { workflows } from "../related";
 import { Generator } from "../workbench";
 import { Switcher } from "../switcher";
 import { notFound } from "next/navigation";
@@ -17,10 +20,15 @@ async function current({ params }: Props) {
 }
 export async function generateMetadata(props: Props) {
   const t = await current(props);
-  return { title: t.title + " | OpenDuty Free Tools", description: t.hint };
+  return {
+    ...canonical("/tools/" + t.slug),
+    title: t.title + " | OpenDuty Free Tools",
+    description: t.hint,
+  };
 }
 export default async function ToolPage(props: Props) {
   const t = await current(props);
+  const workflow = workflows.find((w) => w.tools.includes(t.id))!;
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-8 sm:py-16">
       <div className="flex flex-wrap justify-between gap-4 text-sm font-medium text-accent">
@@ -37,11 +45,24 @@ export default async function ToolPage(props: Props) {
           Use with agents
         </Link>
       </div>
+      <JsonLd
+        value={{
+          "@type": "WebApplication",
+          name: t.title,
+          description: t.hint,
+          url: origin + "/tools/" + t.slug,
+          applicationCategory: "DeveloperApplication",
+          operatingSystem: "Any",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        }}
+      />
       <h1 className="tools-title">{t.title}</h1>
       <p className="mb-8 max-w-2xl text-lg leading-relaxed text-muted">
         {t.hint}
       </p>
-      {["postmortem", "statuspage"].includes(t.id) ? (
+      {t.id === "badge" ? (
+        <Badge />
+      ) : ["postmortem", "statuspage"].includes(t.id) ? (
         <Generator key={t.id} status={t.id === "statuspage"} />
       ) : t.id === "cron" ? (
         <CronTester />
@@ -74,6 +95,25 @@ export default async function ToolPage(props: Props) {
           </Link>
         </p>
       )}
+      <nav
+        aria-label="Related resources"
+        className="mt-6 flex flex-wrap gap-x-6 gap-y-3 border-t border-line pt-5 text-sm font-medium text-accent"
+      >
+        <Link href={"/features#" + workflow.feature}>{workflow.label} →</Link>
+        {["postmortem", "statuspage", "cost"].includes(t.id) && (
+          <Link href="/guides/incident-communication">
+            Incident templates →
+          </Link>
+        )}
+        {["dns", "tls", "propagation", "records"].includes(t.id) && (
+          <Link href="/guides/verify-dns-and-tls">
+            DNS and TLS walkthrough →
+          </Link>
+        )}
+        {["sla", "statuspage", "uptime"].includes(t.id) && (
+          <Link href="/tools/uptime-badge">Create an uptime badge →</Link>
+        )}
+      </nav>
       <h2 className="mt-10 font-semibold">More in {t.group}</h2>
       <div className="mt-4 flex flex-wrap gap-2">
         {catalog

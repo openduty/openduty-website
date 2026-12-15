@@ -110,7 +110,7 @@
     },
     {
       "key": "timeline",
-      "label": "Additional events \u00b7 UTC date and description per line",
+      "label": "Additional events · UTC date and description per line",
       "optional": true
     },
     {
@@ -140,7 +140,7 @@
     },
     {
       "key": "actions",
-      "label": "Action items \u00b7 task | owner | YYYY-MM-DD",
+      "label": "Action items · task | owner | YYYY-MM-DD",
       "optional": true
     }
   ],
@@ -155,7 +155,7 @@
     },
     {
       "key": "components",
-      "label": "Components \u00b7 name | state"
+      "label": "Components · name | state"
     },
     {
       "key": "maintenance",
@@ -166,6 +166,25 @@
       "key": "updates",
       "label": "Incident updates with timestamps",
       "optional": true
+    }
+  ],
+  "badge": [
+    {
+      "key": "availability",
+      "label": "Measured uptime (%)",
+      "value": 99.95,
+      "max": 100
+    },
+    {
+      "key": "period",
+      "label": "Reporting period",
+      "choices": [
+        "24h",
+        "7d",
+        "30d",
+        "90d",
+        "365d"
+      ]
     }
   ]
 }

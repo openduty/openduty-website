@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Terminal, ArrowRight } from "lucide-react";
 import { Directory } from "./directory";
+import { canonical, Questions } from "../seo";
 export const metadata = {
+  ...canonical("/tools"),
   title: "Free website and DNS tools | OpenDuty",
   description:
     "Check speed, uptime, DNS, certificates and email, or plan on-call work. Free browser tools and an API for agents.",
@@ -34,6 +36,22 @@ export default function Tools() {
       >
         Moving from UptimeRobot, Better Stack or Uptime Kuma? Read the guides →
       </Link>
+      <Questions
+        items={[
+          [
+            "Can I use these tools without an account?",
+            "Yes. Public checks and calculators are available in the browser, through the JSON API and over MCP. Network checks are rate limited.",
+          ],
+          [
+            "What is included in a shared report?",
+            "Review the summary before copying its link. The domain is optional. The link excludes screenshots, response headers, full URLs and incident drafts. Recipients can edit the snapshot, so run a fresh check for current results.",
+          ],
+          [
+            "How does OpenDuty measure usage?",
+            "We count tool requests, successful responses, exports and clicks to OpenDuty by tool and channel. These counts exclude form values, tested domains and visitor IDs. Browser analytics respect Do Not Track and Global Privacy Control.",
+          ],
+        ]}
+      />
     </main>
   );
 }

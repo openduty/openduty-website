@@ -1,3 +1,4 @@
+import comparisons from "../app/compare/catalog.json" with { type: "json" };
 import providers from "../app/guides/providers.json" with { type: "json" };
 import catalog from "../app/tools/catalog.json" with { type: "json" };
 import { globSync, writeFileSync } from "node:fs";
@@ -6,6 +7,7 @@ import { sep } from "node:path";
 const urls = new Set(
   catalog.map((tool) => "https://openduty.com/tools/" + tool.slug),
 );
+for (const p of comparisons) urls.add("https://openduty.com/compare/" + p.slug);
 for (const p of providers) urls.add("https://openduty.com/guides/" + p.slug);
 for (const page of globSync("**/page.{tsx,ts,jsx,js}", { cwd: "app" })) {
   const segments = page.split(sep).slice(0, -1);

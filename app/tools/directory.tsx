@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import catalog from "./catalog.json";
 const icons = {
+  badge: ChartNoAxesCombined,
   health: Activity,
   speed: Gauge,
   uptime: Globe,

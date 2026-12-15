@@ -8,9 +8,14 @@ import {
   HeartHandshake,
 } from "lucide-react";
 import { APP, Button, DOCS, GITHUB } from "../site";
+import Link from "next/link";
+import { workflows } from "../tools/related";
+import tools from "../tools/catalog.json";
 import { catalog } from "./catalog";
 
+import { canonical } from "../seo";
 export const metadata = {
+  ...canonical("/features"),
   title: "OpenDuty features — Monitoring, on-call and incident response",
   description:
     "Explore distributed checks, on-call schedules, incident response, status pages and self-hosting for the services people rely on.",
@@ -155,6 +160,27 @@ export default function Features() {
                     </article>
                   ))}
                 </div>
+                {workflows
+                  .filter((w) => w.feature === id)
+                  .map((w) => (
+                    <nav
+                      key={id}
+                      aria-label={label + " tools"}
+                      className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium text-accent"
+                    >
+                      {tools
+                        .filter((t) => w.tools.includes(t.id))
+                        .map((t) => (
+                          <Link
+                            className="hover:underline"
+                            key={t.id}
+                            href={"/tools/" + t.slug}
+                          >
+                            {t.title} →
+                          </Link>
+                        ))}
+                    </nav>
+                  ))}
               </section>
             ),
           )}

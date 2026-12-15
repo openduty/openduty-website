@@ -1,5 +1,6 @@
 "use client";
 
+import {track} from "../track"
 import { useState, type FormEvent } from "react";
 import "./cron-tester.css";
 import { Clock, Activity, Copy } from "lucide-react";
@@ -34,6 +35,7 @@ export function CronTester() {
   const [copied, setCopied] = useState("");
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    track("start","cron")
     const data = new FormData(event.currentTarget);
     const date = String(data.get("reference"));
     const submission = event.nativeEvent as SubmitEvent & {
@@ -46,6 +48,7 @@ export function CronTester() {
         String(data.get("timezone")).trim(),
         date + (date.length === 16 ? ":00Z" : "Z"),
       );
+      track("success","cron")
       setSchedule(result);
       setError("");
       if (submission.agentInvoked)

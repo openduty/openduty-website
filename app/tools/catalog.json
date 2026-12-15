@@ -138,5 +138,12 @@
     "title": "Status page generator",
     "hint": "Turn component states and incident updates into a standalone public status page. Download HTML or JSON.",
     "group": "Planning"
+  },
+  {
+    "id": "badge",
+    "slug": "uptime-badge",
+    "title": "Uptime badge generator",
+    "hint": "Create a static SVG badge from your measured uptime. Download it or embed it in a README or website.",
+    "group": "Planning"
   }
 ]

@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "build:workers": "BUILD_TARGET=workers next build",
-    "postbuild:workers": "node scripts/markdown.mjs && node scripts/search-index.mjs",
+    "postbuild:workers": "node scripts/check-pages.mjs && node scripts/markdown.mjs && node scripts/search-index.mjs",
     "deploy": "wrangler deploy",
     "start": "next start",
     "lint": "eslint",

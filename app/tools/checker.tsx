@@ -11,6 +11,8 @@ import {
   Network,
   FileCode2,
 } from "lucide-react";
+import { Share, Received } from "./share";
+import { privateMode } from "../track";
 import { Regions } from "./regions";
 import { Waterfall, type SpeedReport } from "./waterfall";
 import resolvers from "./resolvers.json";
@@ -260,6 +262,7 @@ export function Checker({ selected }: { selected?: string }) {
   const fields: Field[] = options[test.id as keyof typeof options] ?? [];
   const [summary, setSummary] = useState<Summary | null>(null);
   const [resolver, setResolver] = useState("");
+  const [checked, setChecked] = useState("");
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState("");
@@ -294,7 +297,10 @@ export function Checker({ selected }: { selected?: string }) {
               : String(value);
       const response = await fetch("/api/tools", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(privateMode() ? { "x-od-private": "1" } : {}),
+        },
         body: JSON.stringify({ ...values, tool: test.id }),
         signal: AbortSignal.timeout(15000),
       });
@@ -302,6 +308,7 @@ export function Checker({ selected }: { selected?: string }) {
         throw new Error();
       const data = await response.json();
       if (response.ok) {
+        setChecked(new Date().toISOString());
         if (data.metrics) setSummary(data);
         else setReport(data);
       } else setError(data.error || "The check failed. Please try again.");
@@ -317,6 +324,7 @@ export function Checker({ selected }: { selected?: string }) {
   }
   return (
     <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_12px_42px_#104aad0a] sm:p-8">
+      {selected && !planning && test.id !== "screenshot" && <Received />}
       {!selected && (
         <div
           role="group"
@@ -500,6 +508,14 @@ export function Checker({ selected }: { selected?: string }) {
         {summary && <SummaryView data={summary} />}
         {report && <Results report={report} />}
       </div>
+      {!planning && test.id !== "screenshot" && (report || summary) && (
+        <Share
+          key={checked}
+          result={(report ?? summary)!}
+          tool={test.id}
+          checked={checked}
+        />
+      )}
     </div>
   );
 }

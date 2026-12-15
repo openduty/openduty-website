@@ -106,3 +106,42 @@ That option requires the probe to accept `record` and `resolver` and echo both
 in `details` with `rcode`, an `answers` string array and numeric `ttl` in seconds.
 Regional TLS consumes the original certificate fields and can additionally
 display `ip`, `handshake_ms` and `sha256` when supplied.
+
+### Search verification and content checks
+
+The Workers build checks canonical URLs, JSON-LD, product links and sitemap
+entries before indexing the static HTML. Run `node scripts/check-pages.mjs`
+against an existing export to repeat those checks.
+
+For [Google Search Console](https://search.google.com/search-console), check the
+existing openduty.com DNS property first. Leave its TXT record in place.
+For HTML verification of a [URL-prefix property](https://support.google.com/webmasters/answer/9008080)
+or [Bing Webmaster Tools](https://www.bing.com/webmasters/), set the public
+meta tag content as GOOGLE_SITE_VERIFICATION or BING_SITE_VERIFICATION
+in the production build environment. Use the content value alone. Rebuild,
+confirm the homepage tags, verify in the relevant dashboard and submit
+https://openduty.com/sitemap.xml. A DNS record alone does not establish that
+a given dashboard has access or that a sitemap submission succeeded.
+
+### Aggregate usage
+
+The TOOL_USAGE binding writes to [Workers Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/get-started/).
+Confirm it is available on the target account before deployment. The dataset
+records channel, catalog tool ID (or site for general app clicks), event and
+a constant count. It omits targets, raw URLs, headers, drafts, cookies and
+visitor IDs. IPs are used separately by rate limiters. The optional browser
+events respect Global Privacy Control and Do Not Track.
+
+Use the Analytics Engine SQL API for daily counts. Compare successful requests
+to starts by channel. For local generators, start means first interaction and
+success means a valid preview. Exports and outbound app clicks are actions,
+not unique users or confirmed signups. Client-side counts can be blocked or spoofed.
+
+```sql
+SELECT toDate(timestamp) AS day, blob1 AS channel, blob2 AS tool,
+       blob3 AS event, SUM(_sample_interval * double1) AS events
+FROM openduty_website_tools
+WHERE timestamp > NOW() - INTERVAL '28' DAY
+GROUP BY day, channel, tool, event
+ORDER BY day DESC
+```

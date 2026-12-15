@@ -1,3 +1,4 @@
+import { ArticleData } from "../../seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import providers from "../providers.json";
@@ -52,8 +53,19 @@ export default async function Guide(props: Props) {
       <Link href="/guides" className="text-sm font-medium text-accent">
         ← Migration guides
       </Link>
+      <ArticleData
+        title={"Migrate from " + p.name + " to OpenDuty"}
+        description={p.summary}
+        path={"/guides/" + p.slug}
+      />
       <h1 className="tools-title">Migrate from {p.name} to OpenDuty</h1>
       <p className="mb-6 text-xl leading-8 text-muted">{p.summary}</p>
+      <Link
+        className="mb-5 inline-block font-medium text-accent"
+        href={"/compare/" + p.slug.replace(/^migrate-from-/, "")}
+      >
+        Compare {p.name} and OpenDuty →
+      </Link>
       <article className="space-y-5 leading-7 [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_a]:text-accent [&_a]:underline">
         <p className="rounded-xl bg-sand p-5">
           This manual walkthrough uses the OpenDuty checks API and a self-hosted

@@ -75,7 +75,9 @@ export function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-muted sm:flex-row">
         <Logo />
-        <span className="flex gap-6">
+        <span className="flex flex-wrap justify-center gap-4">
+          <Link href="/compare">Compare</Link>
+          <Link href="/guides">Guides</Link>
           <Link href="/features">Features</Link>
           <Link href="/tools">Free tools</Link>
           <a href={DOCS} className="hover:text-ink">

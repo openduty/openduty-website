@@ -4,6 +4,9 @@ import { catalog } from "./features/catalog";
 import { APP, GITHUB, DOCS, Button } from "./site";
 import { Checker } from "./tools/checker";
 import { IncidentDemo } from "./preview";
+import { canonical } from "./seo";
+
+export const metadata = canonical("/");
 
 const compare = [
   ["Hosted option", true, false, true],
