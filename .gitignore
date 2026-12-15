@@ -45,6 +45,7 @@ next-env.d.ts
 
 # Generated before Next.js starts or builds
 /public/sitemap.xml
+/public/.well-known/agent-skills/index.json
 
 # Generated from the Workers static export
 /worker/pages.json

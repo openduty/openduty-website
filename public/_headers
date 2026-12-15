@@ -6,3 +6,7 @@
   Access-Control-Allow-Methods: GET
   Access-Control-Allow-Headers: Content-Type, If-None-Match
   Access-Control-Expose-Headers: ETag
+
+/.well-known/agent-skills/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate
