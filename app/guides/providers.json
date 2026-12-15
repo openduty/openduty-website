@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "migrate-from-uptimerobot",
+    "name": "UptimeRobot",
+    "issue": 131,
+    "summary": "Move one HTTP monitor first. Compare check frequency, paused monitors and status code rules before moving alerts.",
+    "source": "https://uptimerobot.com/blog/introducing-the-uptimerobot-v3-api/",
+    "link": "UptimeRobot v3 API overview",
+    "collect": "Use an account with permission to view monitors. Record the active and paused counts in the dashboard. For a larger inventory, list monitors with GET /monitors in API v3 and follow each cursor until the last page. Stop if your key cannot read every page. Never paste an API key here.",
+    "review": "Looking for an UptimeRobot free tier alternative? Compare your active monitor count, shortest required interval and alert destinations with the limits of your chosen deployment. For example, moving a five-minute check to one minute produces five times as many requests. Preserve the existing cadence in the first test.",
+    "manual": "Keep keyword monitors, port checks, authenticated URLs and custom status ranges on the original service until you verify each rule. Compare HTTP methods and redirects before deciding two results match.",
+    "cutover": "Trigger a controlled failure on a test endpoint and check recovery. Confirm that the paused monitor still produces no traffic. Switch notifications for the verified HTTP monitor only."
+  },
+  {
+    "slug": "migrate-from-better-stack",
+    "name": "Better Stack",
+    "issue": 132,
+    "summary": "Inventory monitors and heartbeats per team, validate HTTP checks and rotate job ping URLs without losing coverage.",
+    "source": "https://betterstack.com/docs/uptime/api/list-all-existing-monitors/",
+    "link": "Better Stack monitor API",
+    "collect": "Choose one team. Use a team token with read access to inventory monitors and heartbeats separately. Follow pagination.next on the provider API origin until empty. Record team IDs alongside object IDs to avoid collisions. Keep token-bearing heartbeat URLs out of inventory files.",
+    "review": "Evaluating alternatives to per-seat pricing? Count responders, administrators and people who only need incident updates separately. Compare the permissions and notification channels each group needs against the current plans. Include SMS usage and on-call coverage in the comparison.",
+    "manual": "Recreate heartbeats separately. Compare the expected interval and grace in seconds, then create a fresh heartbeat in a test service. Save its one-time ping URL in the job secret store. Keep the existing ping and send the new one independently on successful completion. Never let a ping failure change the job outcome.",
+    "cutover": "Verify a completed job and a missed test run before retiring the original ping. Validate escalation recipients independently. During rollback, restore the original job secret and check that the next completion reaches Better Stack."
+  },
+  {
+    "slug": "migrate-from-uptime-kuma",
+    "name": "Uptime Kuma",
+    "issue": 133,
+    "summary": "Inventory a self-hosted instance, choose an agent that can reach private services and validate a migration locally.",
+    "source": "https://github.com/louislam/uptime-kuma/wiki/Migration-From-v2-To-v3",
+    "link": "Upstream backup and migration guidance",
+    "collect": "Record the exact version, database engine and instance name. Take a consistent backup and verify a restore in isolation. For SQLite use a consistent snapshot including pending writes. For external databases use the database backup tools. Never upload the database, notification settings or push URLs.",
+    "review": "Use the dashboard to inventory monitors on any version. If an older release offers JSON backup, inspect it locally and copy only the fields needed. On releases without that option, record the values from the UI. No automatic database adapter is required for this guide.",
+    "manual": "For private services, choose a self-hosted agent on the same network and verify its DNS view. Never expose an internal endpoint to make it reachable from a public checker. Keep dependencies, push checks, Docker monitors and notification integrations on Kuma during the pilot.",
+    "cutover": "Compare the count of enabled and paused monitors by group. Test one outage and recovery from the chosen agent. Retain the source instance and its backup until the new alerts have been observed."
+  }
+]

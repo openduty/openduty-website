@@ -1,0 +1,171 @@
+{
+  "records": [
+    {
+      "key": "record",
+      "label": "Record type",
+      "choices": [
+        "A",
+        "AAAA",
+        "CNAME",
+        "MX",
+        "TXT",
+        "NS",
+        "CAA"
+      ]
+    }
+  ],
+  "screenshot": [
+    {
+      "key": "device",
+      "label": "Viewport",
+      "choices": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ]
+    }
+  ],
+  "email": [
+    {
+      "key": "selector",
+      "label": "DKIM selector (optional)",
+      "placeholder": "default",
+      "optional": true
+    }
+  ],
+  "sla": [
+    {
+      "key": "target",
+      "label": "Availability (%)",
+      "value": 99.9,
+      "max": 100
+    }
+  ],
+  "cost": [
+    {
+      "key": "minutes",
+      "label": "Outage duration (minutes)",
+      "value": 30
+    },
+    {
+      "key": "revenue",
+      "label": "Lost revenue per hour",
+      "value": 1000
+    },
+    {
+      "key": "labor",
+      "label": "Total responder cost per hour",
+      "value": 150
+    }
+  ],
+  "postmortem": [
+    {
+      "key": "audience",
+      "label": "Export audience",
+      "choices": [
+        "Public",
+        "Internal"
+      ],
+      "optional": true
+    },
+    {
+      "key": "title",
+      "label": "Incident title",
+      "optional": true
+    },
+    {
+      "key": "service",
+      "label": "Service",
+      "optional": true
+    },
+    {
+      "key": "severity",
+      "label": "Severity",
+      "optional": true
+    },
+    {
+      "key": "started",
+      "label": "Started (UTC)",
+      "optional": true
+    },
+    {
+      "key": "acknowledged",
+      "label": "Acknowledged (UTC)",
+      "optional": true
+    },
+    {
+      "key": "resolved",
+      "label": "Resolved (UTC)",
+      "optional": true
+    },
+    {
+      "key": "summary",
+      "label": "Summary",
+      "optional": true
+    },
+    {
+      "key": "impact",
+      "label": "Impact",
+      "optional": true
+    },
+    {
+      "key": "timeline",
+      "label": "Additional events \u00b7 UTC date and description per line",
+      "optional": true
+    },
+    {
+      "key": "responders",
+      "label": "Responders",
+      "optional": true
+    },
+    {
+      "key": "cause",
+      "label": "Root cause and contributing factors",
+      "optional": true
+    },
+    {
+      "key": "well",
+      "label": "What went well",
+      "optional": true
+    },
+    {
+      "key": "wrong",
+      "label": "What went wrong",
+      "optional": true
+    },
+    {
+      "key": "notes",
+      "label": "Internal notes",
+      "optional": true
+    },
+    {
+      "key": "actions",
+      "label": "Action items \u00b7 task | owner | YYYY-MM-DD",
+      "optional": true
+    }
+  ],
+  "statuspage": [
+    {
+      "key": "title",
+      "label": "Page title"
+    },
+    {
+      "key": "updated",
+      "label": "Last updated (UTC)"
+    },
+    {
+      "key": "components",
+      "label": "Components \u00b7 name | state"
+    },
+    {
+      "key": "maintenance",
+      "label": "Scheduled maintenance",
+      "optional": true
+    },
+    {
+      "key": "updates",
+      "label": "Incident updates with timestamps",
+      "optional": true
+    }
+  ]
+}

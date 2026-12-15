@@ -48,6 +48,7 @@ export function Header() {
         <Logo />
         <div className="links flex items-center gap-8 text-sm font-medium">
           <Link href="/features">Features</Link>
+          <Link href="/tools">Free tools</Link>
           <Link href="/#self-host">Self-host</Link>
           <Link href="/#pricing">Pricing</Link>
           <a href={DOCS} className="flex items-center gap-1">
@@ -76,6 +77,7 @@ export function Footer() {
         <Logo />
         <span className="flex gap-6">
           <Link href="/features">Features</Link>
+          <Link href="/tools">Free tools</Link>
           <a href={DOCS} className="hover:text-ink">
             Docs
           </a>

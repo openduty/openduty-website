@@ -1,0 +1,142 @@
+[
+  {
+    "id": "health",
+    "slug": "website-health",
+    "group": "Web",
+    "title": "Website health",
+    "hint": "Check HTTPS, DNS, page speed, certificate dates and domain expiry in one report."
+  },
+  {
+    "id": "speed",
+    "slug": "website-speed-test",
+    "group": "Web",
+    "title": "Website speed",
+    "hint": "Find slow downloads in a Chrome request waterfall. Filter by file type or sort by duration."
+  },
+  {
+    "id": "uptime",
+    "slug": "is-it-down",
+    "group": "Web",
+    "title": "Is it down?",
+    "hint": "Check whether a public homepage responds from one location right now."
+  },
+  {
+    "id": "tls",
+    "slug": "ssl-checker",
+    "group": "Web",
+    "title": "SSL certificate",
+    "hint": "View the issuer, covered names, validity dates and time left on a trusted certificate."
+  },
+  {
+    "id": "http",
+    "slug": "http-status",
+    "group": "Web",
+    "title": "HTTP status",
+    "hint": "Read the first HTTPS response code and selected headers without following redirects."
+  },
+  {
+    "id": "redirects",
+    "slug": "redirect-checker",
+    "group": "Web",
+    "title": "Redirect checker",
+    "hint": "Follow up to five HTTPS redirects and see each status, destination and response time."
+  },
+  {
+    "id": "vitals",
+    "slug": "web-vitals",
+    "group": "Web",
+    "title": "Web Vitals lab",
+    "hint": "Measure first contentful paint, largest contentful paint and layout shifts during a Chrome page load."
+  },
+  {
+    "id": "screenshot",
+    "slug": "website-screenshot",
+    "group": "Web",
+    "title": "Website screenshot",
+    "hint": "Preview the first screen of a public homepage on desktop, tablet or mobile."
+  },
+  {
+    "id": "dns",
+    "slug": "dns-lookup",
+    "group": "DNS & email",
+    "title": "DNS lookup",
+    "hint": "Look up IPv4 and IPv6 addresses with Cloudflare, Google or a custom public nameserver."
+  },
+  {
+    "id": "propagation",
+    "slug": "dns-propagation",
+    "group": "DNS & email",
+    "title": "DNS propagation",
+    "hint": "Compare address records and cache lifetimes at Cloudflare and Google. Regional answers can differ."
+  },
+  {
+    "id": "records",
+    "slug": "dns-records",
+    "group": "DNS & email",
+    "title": "DNS records",
+    "hint": "Read a public A, AAAA, CNAME, MX, TXT, NS or CAA record set using Cloudflare DNS."
+  },
+  {
+    "id": "domain",
+    "slug": "domain-expiry",
+    "group": "DNS & email",
+    "title": "Domain expiry",
+    "hint": "Check the registered domain’s creation and expiration dates and registrar using RDAP."
+  },
+  {
+    "id": "email",
+    "slug": "email-dns",
+    "group": "DNS & email",
+    "title": "Email DNS",
+    "hint": "Check for SPF, DMARC and MX records. Include a DKIM selector to check its published key."
+  },
+  {
+    "id": "robots",
+    "slug": "robots-txt",
+    "group": "Search",
+    "title": "Robots.txt checker",
+    "hint": "Read crawler rules and sitemap declarations and flag common formatting issues."
+  },
+  {
+    "id": "sitemap",
+    "slug": "sitemap-validator",
+    "group": "Search",
+    "title": "Sitemap validator",
+    "hint": "Check /sitemap.xml for well-formed XML, a sitemap root and absolute URLs. No crawling."
+  },
+  {
+    "id": "sla",
+    "slug": "uptime-calculator",
+    "group": "Planning",
+    "title": "Uptime calculator",
+    "hint": "Convert an availability target into a downtime budget for a day, week, month and year."
+  },
+  {
+    "id": "cron",
+    "slug": "cron-tester",
+    "group": "Planning",
+    "title": "Cron & heartbeat tester",
+    "hint": "Preview five runs across time zones and simulate missing, failed or slow jobs without sending a ping."
+  },
+  {
+    "id": "cost",
+    "slug": "incident-cost",
+    "group": "Planning",
+    "title": "Incident cost",
+    "hint": "Estimate lost revenue and responder time from outage duration and hourly costs."
+  },
+  {
+    "id": "postmortem",
+    "slug": "incident-postmortem-generator",
+    "title": "Incident postmortem generator",
+    "hint": "Build a UTC timeline, calculate response times and download an incident review or public summary in Markdown.",
+    "group": "Planning"
+  },
+  {
+    "id": "statuspage",
+    "slug": "status-page-generator",
+    "title": "Status page generator",
+    "hint": "Turn component states and incident updates into a standalone public status page. Download HTML or JSON.",
+    "group": "Planning"
+  }
+]

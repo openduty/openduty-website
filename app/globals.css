@@ -92,6 +92,7 @@ em {
   }
   .links {
     order: 3;
+    gap: clamp(10px, 4vw, 32px);
     width: 100%;
     justify-content: center;
   }
@@ -159,7 +160,9 @@ em {
     padding-inline: 14px;
   }
   .links {
-    gap: 20px;
+    gap: 8px;
+    justify-content: space-between;
+    font-size: 12px;
   }
   nav .inline-flex {
     padding-inline: 12px;
@@ -309,4 +312,9 @@ em {
   .feature-title {
     font-size: min(6vw, 80px);
   }
+}
+
+.tools-title {
+  font-size: clamp(42px, 7vw, 76px);
+  text-wrap: balance;
 }

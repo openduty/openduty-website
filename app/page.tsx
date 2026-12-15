@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Terminal } from "lucide-react";
 import { catalog } from "./features/catalog";
 import { APP, GITHUB, DOCS, Button } from "./site";
+import { Checker } from "./tools/checker";
 import { IncidentDemo } from "./preview";
 
 const compare = [
@@ -61,7 +62,7 @@ export default function Home() {
   return (
     <>
       <main>
-        <div className="mx-auto max-w-6xl px-6 pb-24">
+        <div className="mx-auto max-w-6xl px-6 pb-16">
           <IncidentDemo>
             <div>
               <a
@@ -91,6 +92,15 @@ export default function Home() {
               </div>
             </div>
           </IncidentDemo>
+          <section className="mt-16">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-3xl font-semibold tracking-tight">Check your website for free</h2>
+              <Link href="/tools" className="inline-flex items-center gap-2 font-medium text-accent hover:underline">
+                Browse all tools <ArrowRight size={16} />
+              </Link>
+            </div>
+            <Checker />
+          </section>
         </div>
 
         <section className="border-y border-line bg-sand">

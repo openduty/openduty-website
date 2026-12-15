@@ -2,5 +2,6 @@ User-agent: *
 Content-Signal: ai-train=no, search=yes, ai-input=no
 Allow: /
 Disallow: /api/
+Allow: /api/tools
 
 Sitemap: https://openduty.com/sitemap.xml
