@@ -4,6 +4,14 @@ import { preview, simulate, example, maxEvents } from "../app/tools/cron.ts";
 import worker from "./index.mjs";
 
 const { reference, simulation } = example;
+
+test("the initial cron preview prerenders without runtime randomness", (t) => {
+  const random = t.mock.method(Math, "random");
+  const result = preview(example.expression, example.timezone, reference);
+  assert.equal(result.entries.length, 5);
+  assert.equal(random.mock.callCount(), 0);
+});
+
 const at = (minute) => `2026-03-06T12:${String(minute).padStart(2, "0")}:00Z`;
 const ping = (kind, minute) => ({ kind, at: at(minute) });
 const replay = (minute, extra = [], settings = {}) =>

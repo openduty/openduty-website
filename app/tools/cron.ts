@@ -178,7 +178,12 @@ export function preview(
     throw new Error("Unknown IANA timezone. Try UTC or Europe/Rome.");
   }
 
-  const options = { tz: timezone, currentDate: new Date(start) };
+  // cron-parser otherwise reads Math.random() even for ordinary cron fields.
+  const options = {
+    tz: timezone,
+    currentDate: new Date(start),
+    hashSeed: fields.join(" "),
+  };
   let cron;
   try {
     cron = CronExpressionParser.parse(fields.join(" "), options);

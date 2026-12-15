@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import providers from "../providers.json";
-export const dynamicParams = false;
+
 export function generateStaticParams() {
   return providers.map(({ slug }) => ({ slug }));
 }

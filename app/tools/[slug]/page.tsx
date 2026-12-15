@@ -6,7 +6,7 @@ import { ArrowLeft, Terminal } from "lucide-react";
 import catalog from "../catalog.json";
 import { CronTester } from "../cron-tester";
 import { Checker } from "../checker";
-export const dynamicParams = false;
+
 export function generateStaticParams() {
   return catalog.map(({ slug }) => ({ slug }));
 }
