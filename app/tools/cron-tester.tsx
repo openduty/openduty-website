@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import styles from "./cron-tester.module.css";
+import "./cron-tester.css";
 import { Clock, Activity, Copy } from "lucide-react";
 import {
   example,
@@ -181,9 +181,7 @@ export function CronTester() {
           <>
             <div className="mt-6 overflow-auto">
               <table
-                className={
-                  styles.runs + " w-full whitespace-nowrap text-left text-sm"
-                }
+                className="cron-runs w-full whitespace-nowrap text-left text-sm"
               >
                 <caption
                   className="pb-3 text-left font-semibold"
