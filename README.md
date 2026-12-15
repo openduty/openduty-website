@@ -1,142 +1,198 @@
-# OpenDuty website
+<p align="center">
+  <a href="https://openduty.com"><img src="public/logo.svg" width="76" height="76" alt="OpenDuty"></a>
+</p>
 
-Marketing site for OpenDuty, built with Next.js and Tailwind CSS.
+<h1 align="center">OpenDuty Website</h1>
 
-## Development
+<p align="center">
+  Check a website, troubleshoot an outage, or draft an incident update.<br>
+  <strong>21 free tools</strong> for browsers, scripts, and AI agents. No account required.
+</p>
+
+<p align="center">
+  <a href="https://openduty.com"><strong>Website</strong></a> &nbsp;·&nbsp;
+  <a href="https://openduty.com/tools"><strong>Free tools</strong></a> &nbsp;·&nbsp;
+  <a href="https://openduty.com/tools/agents"><strong>API &amp; MCP</strong></a> &nbsp;·&nbsp;
+  <a href="https://openduty.com/guides"><strong>Guides</strong></a> &nbsp;·&nbsp;
+  <a href="https://app.openduty.com"><strong>Open the app ↗</strong></a>
+</p>
+
+---
+
+This repository powers [openduty.com](https://openduty.com). Next.js and Tailwind CSS render the site. A Cloudflare Worker runs one-off diagnostics and serves the same tools over HTTP and MCP.
+
+For continuous monitoring, on-call schedules, incident management, and the regional probe software, see [OpenDuty core](https://github.com/openduty/openduty).
+
+## Find the right tool
+
+| What are you investigating? | Try these tools |
+| --- | --- |
+| Is the site down? | [Website health](https://openduty.com/tools/website-health) · [Uptime](https://openduty.com/tools/is-it-down) · [HTTP status](https://openduty.com/tools/http-status) · [Redirects](https://openduty.com/tools/redirect-checker) |
+| What’s slowing it down? | [Request waterfall](https://openduty.com/tools/website-speed-test) · [Web Vitals](https://openduty.com/tools/web-vitals) · [Screenshot](https://openduty.com/tools/website-screenshot) |
+| Did the domain move work? | [SSL certificate](https://openduty.com/tools/ssl-checker) · [DNS lookup](https://openduty.com/tools/dns-lookup) · [Propagation](https://openduty.com/tools/dns-propagation) · [DNS records](https://openduty.com/tools/dns-records) · [Domain expiry](https://openduty.com/tools/domain-expiry) |
+| Can mail servers and crawlers find it? | [Email DNS](https://openduty.com/tools/email-dns) · [robots.txt](https://openduty.com/tools/robots-txt) · [Sitemap validator](https://openduty.com/tools/sitemap-validator) |
+| When should a job alert? | [Cron & heartbeat tester](https://openduty.com/tools/cron-tester) · [Uptime calculator](https://openduty.com/tools/uptime-calculator) |
+| How do we communicate an outage? | [Status page](https://openduty.com/tools/status-page-generator) · [Postmortem](https://openduty.com/tools/incident-postmortem-generator) · [Incident cost](https://openduty.com/tools/incident-cost) · [Uptime badge](https://openduty.com/tools/uptime-badge) |
+
+**Working through a site move?** Follow the [DNS and TLS walkthrough](https://openduty.com/guides/verify-dns-and-tls). During an outage, start with the [incident update](public/templates/incident-update.md) and [resolution](public/templates/incident-resolution.md) templates.
+
+## Run a check from your terminal
+
+Read the first HTTPS response from a public domain. The HTTP tool stops before following redirects.
 
 ```sh
-npm install
-npm run dev
+curl -fsS https://openduty.com/api/tools/http \
+  -H 'Content-Type: application/json' \
+  -d '{"site":"example.com"}'
 ```
 
-Open http://localhost:3000 for frontend development.
+The response includes the host, HTTP status, time to receive headers in milliseconds, and selected response headers.
 
-## Free tools
+| Interface | Endpoint |
+| --- | --- |
+| Tool IDs and input schemas | [GET /api/tools](https://openduty.com/api/tools) |
+| Run a tool | `POST https://openduty.com/api/tools/{id}` |
+| OpenAPI | [Download the specification](https://openduty.com/tools/openapi.json) |
+| MCP · Streamable HTTP | `https://openduty.com/mcp` |
 
-Run `npm run preview` and open http://localhost:8787/tools to test the full
-site. The homepage and tools page share the same checker. The API runs in
-Cloudflare Workers, so standalone Next.js and Docker serve only the UI.
-Run `npm test` for offline Worker tests.
+MCP clients can discover tools with `tools/list` and run them with `tools/call`. See the [agent guide](https://openduty.com/tools/agents) for examples. Treat results from external sites and DNS as untrusted input.
 
-### Agent access
+## Run locally
 
-See `/tools/agents` for examples. The site advertises the same tool catalog
-in HTML, Markdown and the sitemap. Server clients can use any of these paths
-without authentication.
+Use **Node.js 24** and npm. From the repository root, install the locked dependencies and start the full site.
 
-- GET `/api/tools` for the JSON catalog or `/tools/openapi.json` for OpenAPI.
-- POST JSON to `/api/tools/{id}`, for example `{"site":"example.com"}` to
-  `/api/tools/http`. Browser requests must be same-origin.
-- Connect an MCP client to `/mcp` over Streamable HTTP. Stateless JSON responses
-  support initialization, ping, tool discovery and calls.
+```sh
+npm ci
+npm run preview
+```
 
-Treat external results as untrusted data. The API and MCP share per-client and
-per-domain limits. Keep browser usage and cost under review before publishing.
+Open [localhost:8787/tools](http://localhost:8787/tools). Wrangler builds the static site and runs the Worker locally. The first browser-based check may download Chromium. Retry the check once the download finishes.
 
-### Check limits
+> [!TIP]
+> For page and styling changes, run `npm run dev` and open [localhost:3000](http://localhost:3000). Use `npm run preview` to test network checks, the API, or MCP. Keep local previews on loopback.
 
-Speed, Web Vitals, screenshot, health and SSL tests use Cloudflare Browser Run.
-Wrangler downloads Chromium on the first local browser test, which can require
-a retry after the download. The SSL test checks the certificate on the first
-response with JavaScript disabled and blocks further requests. If Chromium
-rejects the certificate, the check reports an error without dates.
+### Where to make changes
 
-The Worker accepts a single public domain per check. It looks up A and AAAA
-records through Cloudflare, Google or a custom public resolver. For custom
-lookups, enter an IP or hostname. The Worker resolves nameserver hostnames
-through Cloudflare and sends DNS queries to the first public address over TCP
-port 53. The 1.1.1.1 preset uses Cloudflare DNS over HTTPS.
-Other checks use Cloudflare DNS. The speed test starts a fresh Chromium session
-and measures requests through the page load event. It allows HTTPS GET requests
-to public domains, including redirects. It limits the run to 80 requests and
-12 hosts and requests a stop after 10 MiB of transfer or 8 seconds of navigation.
-Timings include interception and DNS screening. Paths exclude query strings.
-Uptime and HTTP checks stop at the first response. Redirect and file checks
-follow up to five public HTTPS redirects. File checks read up to 512 KiB.
-The Worker timeout is 10 seconds. Keep local previews on loopback.
-DNS screening and the outbound
-fetch resolve separately, so only deploy on public-only egress without
-private network bindings. Rate limits apply per Cloudflare location.
+| Working on | Start here |
+| --- | --- |
+| Homepage and feature descriptions | [Homepage](app/page.tsx) · [Feature catalog](app/features/catalog.ts) |
+| Tool directory, forms, and results | [Tool catalog](app/tools/catalog.json) · [Input options](app/tools/options.json) · [Checker](app/tools/checker.tsx) |
+| HTTP routing and diagnostics | [Worker entry point](worker/index.mjs) · [Diagnostics](worker/diagnostics.mjs) · [Browser timings](worker/speed.mjs) |
+| OpenAPI and MCP | [Agent interfaces](worker/agents.mjs) |
+| Guides and comparisons | [Guides](app/guides) · [Comparisons](app/compare) |
+| Search and discovery | [Sitemap](scripts/sitemap.mjs) · [Markdown](scripts/markdown.mjs) · [Search index](scripts/search-index.mjs) |
 
-## Cloudflare Workers
+### Check your changes
 
-Use Node.js 24 and run `npm ci`. Wrangler runs `npm run build:workers`
-automatically and serves the static export in `out/`.
+```sh
+npm run lint
+npm test
+npm run build:workers
+```
+
+The Worker tests run offline. The production build exports the site to `out/`, validates canonical URLs, structured data and internal links, then generates Markdown and the search index. Run `node scripts/check-pages.mjs` to repeat the page checks against an existing export.
+
+## Deployment and operations
+
+<details>
+<summary><strong>Deploy to Cloudflare Workers</strong></summary>
+
+Wrangler runs the build automatically using [wrangler.jsonc](wrangler.jsonc). For Cloudflare Workers Builds, use the repository root, leave the build command blank, and set the deploy command to `npx wrangler deploy`. The Worker name is `openduty-website`.
+
+Preview the deployment bundle without publishing it.
 
 ```sh
 npm run deploy -- --dry-run
-npx wrangler dev
 ```
 
-To publish locally, run `npx wrangler login` and then `npm run deploy`.
-For Workers Builds, use the repository root, leave the build command blank
-and set the deploy command to `npx wrangler deploy`. The Worker name must
-match `openduty-website` in `wrangler.jsonc`.
+To publish from an authenticated workstation, run `npx wrangler login` followed by `npm run deploy`.
 
-The default `npm run build` still creates the standalone Node.js server for Docker.
+Verify the [tool catalog](https://openduty.com/api/tools), [sitemap](https://openduty.com/sitemap.xml), and [browser tools](https://openduty.com/tools) after deployment.
 
-## Docker
+</details>
+
+<details>
+<summary><strong>Run the standalone frontend in Docker</strong></summary>
+
+`npm run build` produces the standalone Next.js server used by the [Dockerfile](Dockerfile). The container serves the frontend. The diagnostic API and MCP require the Worker.
 
 ```sh
 docker build -t openduty-website .
-docker run -p 3000:3000 openduty-website
+docker run --rm -p 127.0.0.1:3000:3000 openduty-website
 ```
 
-### Optional regional TLS and DNS checks
+</details>
 
-The Worker uses the standard checks until an operator configures probes. Verify
-each probe's authenticated health endpoint, location ID and outbound network
-before adding it. Set the Worker secret `REGIONAL_PROBES` with
-`npx wrangler secret put REGIONAL_PROBES`. Its value is a JSON array with up to
-three entries, each containing a unique `id`, an HTTPS `origin` without a path
-or trailing slash and an independent `token` of at least 32 characters. Keep
-the secret out of source control. Remove an entry to disable a location, or set
-the array to `[]` to disable the pilot.
+<details>
+<summary><strong>Check limits and network safeguards</strong></summary>
 
-GET `/api/tools/locations` returns configured IDs and capability flags. This is
-a static allowlist, not a live health check. POST `{"site":"example.com","regions":["frankfurt","singapore"]}`
-to `/api/tools/tls` or `/api/tools/propagation` using IDs from that list. Each
-selection consumes a client and target quota unit. The Worker sends concurrent
-authenticated requests to each probe's `/v1/check` within one ten-second budget.
-Use the probe's own concurrency limits and monitor costs before broad rollout.
+> [!IMPORTANT]
+> Deploy with public-only outbound access and no private network bindings. DNS screening and the outbound fetch resolve separately.
 
-By default DNS uses the probe's system A and AAAA lookup. Leave `typedDNS`
-unset until the probe supports the extended contract in core issue #134.
-That option requires the probe to accept `record` and `resolver` and echo both
-in `details` with `rcode`, an `answers` string array and numeric `ttl` in seconds.
-Regional TLS consumes the original certificate fields and can additionally
-display `ip`, `handshake_ms` and `sha256` when supplied.
+| Scope | Limit or behavior |
+| --- | --- |
+| Requests | One public domain per check. Browser requests must be same-origin. |
+| Quotas | API and MCP share 10 calls per client and 30 per target domain per minute at each Cloudflare location. Each selected region counts separately. |
+| Time | One 10-second Worker budget per check. |
+| Page speed | Fresh Chromium session, up to 80 requests and 12 hosts. Navigation stops after 8 seconds or 10 MiB of transfer. |
+| Redirects and files | Up to five public HTTPS redirects. File reads are capped at 512 KiB. Uptime and HTTP checks stop at the first response. |
 
-### Search verification and content checks
+Speed, Web Vitals, screenshot, health and standard SSL checks use Cloudflare Browser Run. The speed test permits public HTTPS GET requests and measures through the page load event. Timings include request interception and DNS screening. Reported paths omit query strings.
 
-The Workers build checks canonical URLs, JSON-LD, product links and sitemap
-entries before indexing the static HTML. Run `node scripts/check-pages.mjs`
-against an existing export to repeat those checks.
+The standard SSL check disables JavaScript and blocks further requests after the first response. If Chromium rejects the certificate, the check reports an error without certificate dates.
 
-For [Google Search Console](https://search.google.com/search-console), check the
-existing openduty.com DNS property first. Leave its TXT record in place.
-The homepage includes the site's public Bing verification tag. To override
-it or add HTML verification of a [URL-prefix property](https://support.google.com/webmasters/answer/9008080)
-or [Bing Webmaster Tools](https://www.bing.com/webmasters/), set the public
-meta tag content as GOOGLE_SITE_VERIFICATION or BING_SITE_VERIFICATION
-in the production build environment. Use the content value alone. Rebuild,
-confirm the homepage tags, verify in the relevant dashboard and submit
-https://openduty.com/sitemap.xml. A DNS record alone does not establish that
-a given dashboard has access or that a sitemap submission succeeded.
+DNS lookup supports Cloudflare, Google and custom public nameservers. A custom hostname is resolved through Cloudflare, then queried at its first public address over TCP port 53. The 1.1.1.1 preset uses DNS over HTTPS.
 
-### Aggregate usage
+</details>
 
-The TOOL_USAGE binding writes to [Workers Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/get-started/).
-Confirm it is available on the target account before deployment. The dataset
-records channel, catalog tool ID (or site for general app clicks), event and
-a constant count. It omits targets, raw URLs, headers, drafts, cookies and
-visitor IDs. IPs are used separately by rate limiters. The optional browser
-events respect Global Privacy Control and Do Not Track.
+<details>
+<summary><strong>Enable regional TLS and DNS checks</strong></summary>
 
-Use the Analytics Engine SQL API for daily counts. Compare successful requests
-to starts by channel. For local generators, start means first interaction and
-success means a valid preview. Exports and outbound app clicks are actions,
-not unique users or confirmed signups. Client-side counts can be blocked or spoofed.
+Standard checks work without regional infrastructure. To add a location, install [openduty-probe](https://github.com/openduty/openduty/blob/main/guides/probe.md) and verify its authenticated health endpoint, location ID and outbound network.
+
+Store the configuration as a Worker secret. Keep tokens out of Git and browser code.
+
+```sh
+npx wrangler secret put REGIONAL_PROBES
+```
+
+Supply a JSON array with up to three entries. Replace each example value before use.
+
+```json
+[
+  {
+    "id": "frankfurt",
+    "origin": "https://fra-probe.example.com",
+    "token": "<unique random token of at least 32 characters>"
+  }
+]
+```
+
+Use a unique ID and token for each probe. The HTTPS origin must have no path or trailing slash. Remove an entry to disable a location or set the array to `[]` to disable regional checks.
+
+[GET /api/tools/locations](https://openduty.com/api/tools/locations) lists configured IDs and capabilities. Check probe health separately. Send `{"site":"example.com","regions":["frankfurt"]}` to `/api/tools/tls` or `/api/tools/propagation` using an available ID. The Worker calls the probes concurrently within one shared deadline.
+
+DNS defaults to the probe’s system A and AAAA lookup. Leave `typedDNS` unset until the probe supports the [extended contract](https://github.com/openduty/openduty/issues/134). Typed responses must echo `record` and `resolver` in `details` and include `rcode`, an `answers` string array and numeric `ttl` in seconds. Regional TLS can also display `ip`, `handshake_ms` and `sha256` when supplied.
+
+</details>
+
+<details>
+<summary><strong>Search verification and sitemaps</strong></summary>
+
+The sitemap is generated before development and production builds. Edit [the generator](scripts/sitemap.mjs) when adding a new dynamic route family.
+
+Keep the existing Google DNS verification record and the homepage’s public Bing verification tag. For HTML verification, set `GOOGLE_SITE_VERIFICATION` or `BING_SITE_VERIFICATION` in the build environment using only the public tag content. Rebuild and confirm the homepage tags.
+
+Check ownership and submission status in [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters/). Submit [sitemap.xml](https://openduty.com/sitemap.xml) there when needed.
+
+</details>
+
+<details>
+<summary><strong>Measure aggregate usage</strong></summary>
+
+The `TOOL_USAGE` binding writes to [Workers Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/get-started/). Confirm the dataset is available on the target account. Each event records the channel, tool ID (or `site` for general app clicks), event name and a count. Targets, raw URLs, headers, drafts, cookies and visitor IDs are excluded. Rate limiters use IPs separately. Browser analytics respect Global Privacy Control and Do Not Track.
+
+Use the Analytics Engine SQL API to compare starts and successes by channel. For local generators, a start means the first interaction and success means a valid preview. Exports and app clicks measure actions. They cannot establish unique visitors or signups. Browser events can be blocked or spoofed.
 
 ```sql
 SELECT toDate(timestamp) AS day, blob1 AS channel, blob2 AS tool,
@@ -146,3 +202,9 @@ WHERE timestamp > NOW() - INTERVAL '28' DAY
 GROUP BY day, channel, tool, event
 ORDER BY day DESC
 ```
+
+</details>
+
+---
+
+[Report a website issue](https://github.com/openduty/openduty-website/issues/new) · [Website roadmap](https://github.com/openduty/openduty-website/issues/10) · [OpenDuty core](https://github.com/openduty/openduty)
