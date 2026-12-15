@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Cloudflare Workers
 /.wrangler/
+
+# Generated before Next.js starts or builds
+/public/sitemap.xml
