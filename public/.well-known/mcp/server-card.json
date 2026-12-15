@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "com.openduty/openduty",
+  "version": "1",
+  "description": "Read and manage OpenDuty incidents using an automation token. Available tools depend on the token's scopes.",
+  "websiteUrl": "https://github.com/openduty/openduty/blob/main/guides/mcp.md",
+  "serverInfo": {
+    "name": "openduty",
+    "version": "1"
+  },
+  "endpoint": "https://app.openduty.com/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://app.openduty.com/mcp"
+  },
+  "capabilities": {
+    "tools": { "listChanged": false }
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://app.openduty.com/mcp",
+      "supportedProtocolVersions": ["2025-06-18", "2025-03-26", "2024-11-05"],
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer followed by a space and an OpenDuty automation token.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

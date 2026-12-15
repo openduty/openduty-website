@@ -1,2 +1,8 @@
 /
   Link: <https://app.openduty.com/api/v1/openapi.json>; rel="service-desc"; type="application/json"
+
+/.well-known/mcp/server-card.json
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET
+  Access-Control-Allow-Headers: Content-Type, If-None-Match
+  Access-Control-Expose-Headers: ETag
