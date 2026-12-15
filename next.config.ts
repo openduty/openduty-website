@@ -4,8 +4,18 @@ const workers = process.env.BUILD_TARGET === "workers";
 
 const nextConfig: NextConfig = {
   output: workers ? "export" : "standalone",
-  // Cloudflare serves the same homepage header via public/_headers.
+  // Cloudflare serves the same headers via public/_headers.
   headers: workers ? undefined : () => [
+    {
+      source: "/.well-known/api-catalog",
+      headers: [
+        {
+          key: "Content-Type",
+          value: 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
+        },
+        { key: "Access-Control-Allow-Origin", value: "*" },
+      ],
+    },
     {
       source: "/",
       headers: [

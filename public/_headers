@@ -10,3 +10,7 @@
 /.well-known/agent-skills/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=0, must-revalidate
+
+/.well-known/api-catalog
+  Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"
+  Access-Control-Allow-Origin: *

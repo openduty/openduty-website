@@ -1,0 +1,40 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://app.openduty.com/",
+      "service-desc": [
+        {
+          "href": "https://app.openduty.com/api/v1/openapi.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://github.com/openduty/openduty/blob/main/guides/automation-agents.md",
+          "type": "text/html"
+        }
+      ],
+      "status": [
+        { "href": "https://app.openduty.com/healthz", "type": "text/plain" }
+      ]
+    },
+    {
+      "anchor": "https://app.openduty.com/mcp",
+      "service-desc": [
+        {
+          "href": "https://app.openduty.com/api/v1/openapi.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://github.com/openduty/openduty/blob/main/guides/mcp.md",
+          "type": "text/html"
+        }
+      ],
+      "status": [
+        { "href": "https://app.openduty.com/healthz", "type": "text/plain" }
+      ]
+    }
+  ]
+}
