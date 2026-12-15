@@ -4,6 +4,7 @@ import { GeistMono as geistMono } from "geist/font/mono";
 import "./globals.css";
 import { agent } from "./agent.mjs";
 import { Header, Footer } from "./site";
+import { WebMcp } from "./web-mcp";
 
 export const metadata: Metadata = {
   other: Object.fromEntries(
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <WebMcp />
         <Header />
         {children}
         <Footer />
