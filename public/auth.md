@@ -1,10 +1,28 @@
-# OpenDuty auth.md
+# auth.md
 
-Use this guide if you are an agent connecting to the hosted OpenDuty incident
-API or MCP server. Each automation agent has a named identity and a scoped
-bearer token for one organization. Registration requires an organization
-owner or administrator. OpenDuty does not offer agent self-registration or
-an OAuth token exchange.
+## OpenDuty agent registration
+
+You are an agent connecting to the hosted OpenDuty incident API or MCP
+server. Ask an organization owner or administrator to register your agent.
+Only they can use the registration endpoint. OpenDuty issues a scoped bearer
+token directly, without an OAuth exchange or a separate claim step.
+
+The following Auth.md fields describe OpenDuty's administrator-managed
+provisioning method. They are specific to OpenDuty.
+
+```json
+{
+  "agent_auth": {
+    "skill": "https://openduty.com/auth.md",
+    "register_uri": "https://app.openduty.com/api/v1/automation-agents",
+    "identity_types_supported": ["automation_agent"],
+    "automation_agent": {
+      "credential_types_supported": ["bearer_token"],
+      "requires_organization_admin": true
+    }
+  }
+}
+```
 
 ## Register an automation agent
 
