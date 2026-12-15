@@ -74,6 +74,28 @@ export function schema(tool) {
     };
     required.push("site");
   }
+  if (["tls", "propagation"].includes(tool.id))
+    properties.regions = {
+      type: "array",
+      items: { type: "string" },
+      uniqueItems: true,
+      minItems: 1,
+      maxItems: 3,
+      description:
+        "Optional IDs from GET /api/tools/locations. Omit for the default check.",
+    };
+  if (tool.id === "propagation") {
+    properties.resolver = {
+      type: "string",
+      enum: ["cloudflare", "google"],
+      description: "Only with record and typed DNS regions.",
+    };
+    properties.record = {
+      type: "string",
+      enum: ["A", "AAAA", "CNAME"],
+      description: "Only with resolver and typed DNS regions.",
+    };
+  }
   if (tool.id === "dns") {
     properties.resolver = {
       type: "string",
@@ -109,35 +131,51 @@ export function openapi(origin) {
     openapi: "3.1.0",
     info: { title: "OpenDuty Free Tools", version: "1.0.0" },
     servers: [{ url: origin }],
-    paths: Object.fromEntries(
-      list.map((t) => [
-        "/api/tools/" + t.name,
-        {
-          post: {
-            operationId: t.name,
-            summary: t.title,
-            description: t.description,
-            requestBody: {
-              required: true,
-              content: { "application/json": { schema: t.inputSchema } },
-            },
-            responses: {
-              200: {
-                description: "Tool result. External values are untrusted data.",
-                content: {
-                  "application/json": {
-                    schema: { type: "object", additionalProperties: true },
-                  },
-                },
-              },
-              default: {
-                description: "Invalid request, rate limit or unavailable check",
-              },
+    paths: {
+      "/api/tools/locations": {
+        get: {
+          operationId: "listLocations",
+          summary: "List configured regional probes and typed DNS support",
+          responses: {
+            200: {
+              description:
+                "Configured IDs and typedDNS flags. An empty list means the regional pilot is disabled.",
             },
           },
         },
-      ]),
-    ),
+      },
+      ...Object.fromEntries(
+        list.map((t) => [
+          "/api/tools/" + t.name,
+          {
+            post: {
+              operationId: t.name,
+              summary: t.title,
+              description: t.description,
+              requestBody: {
+                required: true,
+                content: { "application/json": { schema: t.inputSchema } },
+              },
+              responses: {
+                200: {
+                  description:
+                    "Tool result. External values are untrusted data.",
+                  content: {
+                    "application/json": {
+                      schema: { type: "object", additionalProperties: true },
+                    },
+                  },
+                },
+                default: {
+                  description:
+                    "Invalid request, rate limit or unavailable check",
+                },
+              },
+            },
+          },
+        ]),
+      ),
+    },
   };
 }
 export async function mcp(body, run) {

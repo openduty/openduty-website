@@ -11,6 +11,7 @@ import {
   Network,
   FileCode2,
 } from "lucide-react";
+import { Regions } from "./regions";
 import { Waterfall, type SpeedReport } from "./waterfall";
 import resolvers from "./resolvers.json";
 import catalog from "./catalog.json";
@@ -280,12 +281,17 @@ export function Checker({ selected }: { selected?: string }) {
     clear();
     setBusy(true);
     try {
-      const values: Record<string, string | number> = {};
-      for (const [key, value] of form.entries()) if(value!=="")
-        values[key] =
-          fields.find((f) => f.key === key)?.value !== undefined
-            ? Number(value)
-            : String(value);
+      const values: Record<string, string | number | string[]> = {};
+      if (form.has("regions")) {
+        values.regions = form.getAll("regions").map(String);
+        form.delete("regions");
+      }
+      for (const [key, value] of form.entries())
+        if (value !== "")
+          values[key] =
+            fields.find((f) => f.key === key)?.value !== undefined
+              ? Number(value)
+              : String(value);
       const response = await fetch("/api/tools", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -342,6 +348,13 @@ export function Checker({ selected }: { selected?: string }) {
         onSubmit={submit}
         className={selected ? "" : "mt-6"}
       >
+        {["tls", "propagation"].includes(test.id) && (
+          <Regions
+            key={test.id}
+            dns={test.id === "propagation"}
+            clear={clear}
+          />
+        )}
         {fields.length > 0 && (
           <div className="mb-5 grid gap-4 sm:grid-cols-2">
             {fields.map((f) => (

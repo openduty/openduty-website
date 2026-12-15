@@ -67,6 +67,34 @@ export default function Agents() {
       <pre className="overflow-auto rounded-xl bg-ink p-5 text-sm text-white">
         {JSON.stringify(example, null, 2)}
       </pre>
+      <h2 className="mt-10 text-2xl font-semibold">Generate files</h2>
+      <p className="my-4 leading-7 text-muted">
+        Send public data only. Browser drafts stay on your device. API inputs
+        are sent to the server. Request a blank postmortem with an empty object,
+        or set audience to Internal for the complete template. Times use UTC
+        with a trailing Z.
+      </p>
+      <pre className="overflow-auto rounded-xl bg-ink p-5 text-sm text-white">{`POST /api/tools/statuspage
+{"title":"Service status","components":"API | Operational\nWeb | Degraded","updated":"2026-03-10T12:00Z"}
+
+POST /api/tools/postmortem
+{"title":"API latency","impact":"Slow requests","started":"2026-03-10T12:00Z"}`}</pre>
+      <p className="my-4 text-sm text-muted">
+        Component states are Operational, Maintenance, Degraded, Partial outage
+        and Major outage. Separate rows with newlines. The response includes
+        HTML and structured page data or Markdown.
+      </p>
+      <h2 className="mt-10 text-2xl font-semibold">Regional checks</h2>
+      <p className="my-4 text-muted">
+        GET{" "}
+        <a className="text-accent" href="/api/tools/locations">
+          /api/tools/locations
+        </a>{" "}
+        for configured IDs. Pass up to three in a regions array to tls or
+        propagation. Each costs one call. Omit regions for the default check.
+        For probes with typedDNS, pass a resolver (google or cloudflare) and
+        record (A, AAAA or CNAME) together.
+      </p>
       <h2 className="mb-4 mt-10 text-2xl font-semibold">Tool inputs</h2>
       {catalog.map((t) => (
         <div

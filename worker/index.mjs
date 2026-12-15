@@ -1,3 +1,4 @@
+import { locations, selection, compare } from "./regions.mjs";
 import catalog from "../app/tools/catalog.json" with { type: "json" };
 import { mcp, openapi, schema } from "./agents.mjs";
 import {
@@ -163,6 +164,13 @@ const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path === "/api/tools/locations" && request.method === "GET")
+      return reply({
+        locations: locations(env).map((p) => ({
+          id: p.id,
+          typedDNS: p.typedDNS === true,
+        })),
+      });
     if (path === "/tools/openapi.json" && request.method === "GET")
       return reply(openapi(url.origin));
     if (path === "/api/tools" && request.method === "GET")
@@ -238,11 +246,23 @@ async function execute(input, env, request) {
     Object.entries(properties).some(
       ([k, p]) =>
         input[k] !== undefined &&
-        (typeof input[k] !== p.type || (p.enum && !p.enum.includes(input[k]))),
+        ((p.type === "array"
+          ? !Array.isArray(input[k])
+          : typeof input[k] !== p.type) ||
+          (p.enum && !p.enum.includes(input[k]))),
     )
   )
     return reply(
       { error: "Check the inputs for " + definition.title + "." },
+      400,
+    );
+  const probes = selection(input, env);
+  if (!probes)
+    return reply(
+      {
+        error:
+          "Choose configured regions. Typed DNS requires both a record and resolver at supported locations.",
+      },
       400,
     );
   const provider = input.tool === "dns" ? input.resolver : "cloudflare";
@@ -252,21 +272,24 @@ async function execute(input, env, request) {
     (typeof provider !== "string" || !Object.hasOwn(resolvers, provider))
   )
     return reply({ error: "Choose a nameserver for this DNS lookup." }, 400);
-  if (
-    !(
-      await env.CHECK_LIMIT.limit({
-        key: request.headers.get("cf-connecting-ip") || "local",
-      })
-    ).success ||
-    (host && !(await env.SITE_LIMIT.limit({ key: host })).success)
-  )
-    return reply(
-      { error: "Too many tests. Please try again in a minute." },
-      429,
-    );
+  for (let i = 0; i < Math.max(1, probes.length); i++)
+    if (
+      !(
+        await env.CHECK_LIMIT.limit({
+          key: request.headers.get("cf-connecting-ip") || "local",
+        })
+      ).success ||
+      (host && !(await env.SITE_LIMIT.limit({ key: host })).success)
+    )
+      return reply(
+        { error: "Too many tests. Please try again in a minute." },
+        429,
+      );
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
+    if (probes.length)
+      return reply(await compare(probes, host, input, controller.signal));
     if (planning) return reply(calculate(input));
     let resolver = resolvers[provider];
     if (custom) {

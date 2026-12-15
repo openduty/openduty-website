@@ -81,3 +81,28 @@ The default `npm run build` still creates the standalone Node.js server for Dock
 docker build -t openduty-website .
 docker run -p 3000:3000 openduty-website
 ```
+
+### Optional regional TLS and DNS checks
+
+The Worker uses the standard checks until an operator configures probes. Verify
+each probe's authenticated health endpoint, location ID and outbound network
+before adding it. Set the Worker secret `REGIONAL_PROBES` with
+`npx wrangler secret put REGIONAL_PROBES`. Its value is a JSON array with up to
+three entries, each containing a unique `id`, an HTTPS `origin` without a path
+or trailing slash and an independent `token` of at least 32 characters. Keep
+the secret out of source control. Remove an entry to disable a location, or set
+the array to `[]` to disable the pilot.
+
+GET `/api/tools/locations` returns configured IDs and capability flags. This is
+a static allowlist, not a live health check. POST `{"site":"example.com","regions":["frankfurt","singapore"]}`
+to `/api/tools/tls` or `/api/tools/propagation` using IDs from that list. Each
+selection consumes a client and target quota unit. The Worker sends concurrent
+authenticated requests to each probe's `/v1/check` within one ten-second budget.
+Use the probe's own concurrency limits and monitor costs before broad rollout.
+
+By default DNS uses the probe's system A and AAAA lookup. Leave `typedDNS`
+unset until the probe supports the extended contract in core issue #134.
+That option requires the probe to accept `record` and `resolver` and echo both
+in `details` with `rcode`, an `answers` string array and numeric `ttl` in seconds.
+Regional TLS consumes the original certificate fields and can additionally
+display `ip`, `handshake_ms` and `sha256` when supplied.

@@ -1,0 +1,2 @@
+; DNS-AID discovery for https://app.openduty.com/mcp (automation token required).
+_mcp._agents.openduty.com. 3600 IN SVCB 1 app.openduty.com. mandatory=alpn,port alpn="mcp,h2" port=443
