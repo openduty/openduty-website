@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "build:workers": "BUILD_TARGET=workers next build",
-    "postbuild:workers": "node scripts/markdown.mjs",
+    "postbuild:workers": "node scripts/markdown.mjs && node scripts/search-index.mjs",
     "deploy": "wrangler deploy",
     "start": "next start",
     "lint": "eslint"
@@ -22,6 +22,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@mixmark-io/domino": "^2.3.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

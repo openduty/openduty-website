@@ -1,4 +1,16 @@
+import { agent } from "../app/agent.mjs";
+import { search } from "./search.mjs";
 import pages from "./pages.json" with { type: "json" };
+
+const frontMatter = [
+  "---",
+  "agent:",
+  ...Object.entries(agent).map(
+    ([key, value]) => `  ${key}: ${JSON.stringify(value)}`,
+  ),
+  "---",
+  "",
+].join("\n");
 
 function prefersMarkdown(accept) {
   const qualities = new Map();
@@ -21,7 +33,9 @@ function prefersMarkdown(accept) {
 
 const markdownWorker = {
   async fetch(request, env) {
-    const route = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const route = url.pathname;
+    if (route === "/.well-known/search") return search(request, url);
     const asset = await env.ASSETS.fetch(request);
     if (
       !Object.hasOwn(pages, route) ||
@@ -40,7 +54,7 @@ const markdownWorker = {
     }
 
     await asset.body?.cancel();
-    const markdown = pages[route];
+    const markdown = frontMatter + pages[route];
     // HTML validators and byte lengths do not apply to the Markdown variant.
     for (const name of [
       "ETag",

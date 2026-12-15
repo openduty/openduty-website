@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import { GeistSans as geistSans } from "geist/font/sans";
 import { GeistMono as geistMono } from "geist/font/mono";
 import "./globals.css";
+import { agent } from "./agent.mjs";
 import { Header, Footer } from "./site";
 
 export const metadata: Metadata = {
+  other: Object.fromEntries(
+    Object.entries(agent).map(([key, value]) => [`agent:${key}`, value]),
+  ),
   title: "OpenDuty — Uptime monitoring, hosted or self-hosted",
   description:
     "Open-source uptime monitoring and status pages. Use our hosted service or run it on your own servers.",
