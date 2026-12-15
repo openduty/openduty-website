@@ -115,7 +115,8 @@ against an existing export to repeat those checks.
 
 For [Google Search Console](https://search.google.com/search-console), check the
 existing openduty.com DNS property first. Leave its TXT record in place.
-For HTML verification of a [URL-prefix property](https://support.google.com/webmasters/answer/9008080)
+The homepage includes the site's public Bing verification tag. To override
+it or add HTML verification of a [URL-prefix property](https://support.google.com/webmasters/answer/9008080)
 or [Bing Webmaster Tools](https://www.bing.com/webmasters/), set the public
 meta tag content as GOOGLE_SITE_VERIFICATION or BING_SITE_VERIFICATION
 in the production build environment. Use the content value alone. Rebuild,

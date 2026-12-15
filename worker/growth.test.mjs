@@ -122,3 +122,24 @@ test("conversion counts never contain drafts, targets or visitor identifiers", a
     expected.map((blobs) => ({ indexes: ["postmortem"], blobs, doubles: [1] })),
   );
 });
+
+test("event delivery reports missing or failed analytics bindings", async () => {
+  for (const binding of [
+    undefined,
+    {
+      writeDataPoint() {
+        throw Error();
+      },
+    },
+  ]) {
+    const response = await worker.fetch(
+      new Request(site + "/api/events", {
+        method: "POST",
+        headers: { Origin: site, "Content-Type": "application/json" },
+        body: JSON.stringify({ event: "export", tool: "badge" }),
+      }),
+      { TOOL_USAGE: binding },
+    );
+    assert.equal(response.status, 503);
+  }
+});

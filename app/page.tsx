@@ -6,7 +6,17 @@ import { Checker } from "./tools/checker";
 import { IncidentDemo } from "./preview";
 import { canonical } from "./seo";
 
-export const metadata = canonical("/");
+export const metadata = {
+  ...canonical("/"),
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    // Public verification value for the openduty.com Bing Webmaster property.
+    other: {
+      "msvalidate.01":
+        process.env.BING_SITE_VERIFICATION || "6B5954C9E597484EECD811DD8B09A330",
+    },
+  },
+};
 
 const compare = [
   ["Hosted option", true, false, true],
