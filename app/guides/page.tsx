@@ -32,6 +32,12 @@ export default function Guides() {
         >
           Write an incident update with Markdown templates →
         </Link>
+        <Link
+          className="rounded-xl bg-sand p-6 font-semibold leading-7 hover:text-accent"
+          href="/guides/monitor-github-actions-schedules"
+        >
+          Catch missed GitHub Actions scheduled runs →
+        </Link>
       </div>
       <h2 className="mb-5 text-2xl font-semibold">Migration guides</h2>
       {providers.map((p) => (
