@@ -1,3 +1,5 @@
+import { regionName } from "./regions";
+
 type Values = Record<string, string | number>;
 export type Summary = {
   metrics: Values;
@@ -15,20 +17,23 @@ function human(key: string) {
 }
 export function SummaryView({ data }: { data: Summary }) {
   const { metrics, entries, note, image } = data;
+  const regional = !!entries?.[0]?.region;
   return (
     <section
       aria-label="Test results"
       className="mt-7 border-t border-line pt-5"
     >
       <dl className="grid gap-5 rounded-xl bg-sand p-5 sm:grid-cols-2 lg:grid-cols-3">
-        {Object.entries(metrics).map(([k, v]) => (
-          <div key={k}>
-            <dt className="text-sm text-muted">{human(k)}</dt>
-            <dd className="mt-1 text-lg font-semibold wrap-anywhere tabular-nums">
-              {v}
-            </dd>
-          </div>
-        ))}
+        {Object.entries(metrics)
+          .filter(([key]) => !regional || key !== "comparison")
+          .map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-sm text-muted">{human(k)}</dt>
+              <dd className="mt-1 text-lg font-semibold wrap-anywhere tabular-nums">
+                {v}
+              </dd>
+            </div>
+          ))}
       </dl>
       {image && (
         <div className="mt-5">
@@ -40,7 +45,7 @@ export function SummaryView({ data }: { data: Summary }) {
           />
         </div>
       )}
-      {entries?.[0]?.region ? (
+      {regional && entries ? (
         <div className="mt-5 grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
           {entries.map(({ region, outcome, ...fields }) => (
             <article
@@ -48,7 +53,7 @@ export function SummaryView({ data }: { data: Summary }) {
               className="min-w-0 rounded-xl border border-line p-4"
             >
               <h3 className="font-semibold capitalize wrap-anywhere">
-                {String(region).replaceAll("-", " ")}
+                {regionName(String(region))}
               </h3>
               <p className="mb-4 text-sm font-medium text-accent">{outcome}</p>
               <dl className="space-y-3">
@@ -98,7 +103,9 @@ export function SummaryView({ data }: { data: Summary }) {
           </div>
         )
       )}
-      {note && <p className="mt-4 text-sm leading-6 text-muted">{note}</p>}
+      {note && !regional && (
+        <p className="mt-4 text-sm leading-6 text-muted">{note}</p>
+      )}
     </section>
   );
 }

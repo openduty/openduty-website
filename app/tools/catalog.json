@@ -67,7 +67,7 @@
     "slug": "dns-propagation",
     "group": "DNS & email",
     "title": "DNS propagation",
-    "hint": "Compare address records and cache lifetimes at Cloudflare and Google. Regional answers can differ."
+    "hint": "See which IP addresses each location resolves for your domain."
   },
   {
     "id": "records",

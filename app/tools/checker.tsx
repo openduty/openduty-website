@@ -285,6 +285,14 @@ export function Checker({ selected }: { selected?: string }) {
     setBusy(true);
     try {
       const values: Record<string, string | number | string[]> = {};
+      if (form.has("loadingRegions")) {
+        const response = await fetch("/api/tools/locations", {
+          signal: AbortSignal.timeout(5000),
+        });
+        const { locations } = await response.json();
+        form.delete("loadingRegions");
+        for (const { id } of locations) form.append("regions", id);
+      }
       if (form.has("regions")) {
         values.regions = form.getAll("regions").map(String);
         form.delete("regions");
