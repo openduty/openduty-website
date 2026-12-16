@@ -5,7 +5,7 @@ const site = "openduty.com";
 async function run(probe, tool, read) {
   const response = await read(probe.origin + "/v1/check", {
     method: "POST",
-    redirect: "error",
+    redirect: "manual",
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
     headers: {
