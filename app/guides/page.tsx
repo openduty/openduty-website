@@ -38,6 +38,12 @@ export default function Guides() {
         >
           Catch missed GitHub Actions scheduled runs →
         </Link>
+        <Link
+          className="rounded-xl bg-sand p-6 font-semibold leading-7 hover:text-accent"
+          href="/guides/examples"
+        >
+          Copy-paste examples for heartbeats and regional checks →
+        </Link>
       </div>
       <h2 className="mb-5 text-2xl font-semibold">Migration guides</h2>
       {providers.map((p) => (
