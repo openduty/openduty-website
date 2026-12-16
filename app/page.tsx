@@ -38,16 +38,16 @@ const plans = [
     href: GITHUB,
   },
   {
-    name: "Cloud",
-    price: "€10",
-    note: "per month",
+    name: "Cloud (trial)",
+    price: "Trial",
+    note: "Pricing coming soon. No charge during the trial.",
     items: [
       "We host and maintain it",
       "Multi-region checks",
       "Custom-domain status pages",
       "Email support",
     ],
-    cta: "Get started",
+    cta: "Join the trial",
     href: APP,
     featured: true,
   },
@@ -95,7 +95,7 @@ export default function Home() {
               <p className="max-w-[460px] text-lg leading-relaxed text-muted">
                 Test your API and checkout flow, page the on-call engineer, and
                 keep customers informed on a status page. Self-host OpenDuty or
-                use our cloud.
+                try the Cloud trial.
               </p>
               <div className="mt-8 flex gap-3">
                 <Button href={APP} primary>
@@ -226,7 +226,7 @@ $ docker compose up --build
             Simple pricing
           </h2>
           <p className="mt-3 text-center text-muted">
-            Run OpenDuty yourself for free or get started with OpenDuty Cloud.
+            Run OpenDuty yourself for free or join the OpenDuty Cloud trial. Cloud pricing is not active yet.
           </p>
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
             {plans.map((p) => (
@@ -263,7 +263,7 @@ $ docker compose up --build
               Monitor your first service
             </h2>
             <p className="mt-3 text-sand/70">
-              From €10 per month, or self-host for free.
+              Try the Cloud trial, or self-host for free.
             </p>
             <div className="mt-8 flex justify-center">
               <Button href={APP}>

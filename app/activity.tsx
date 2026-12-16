@@ -53,7 +53,7 @@ export function CloudActivity() {
       <div className="flex w-full items-center gap-3 md:w-auto">
         <Activity aria-hidden className="text-accent" size={24} />
         <div>
-          <div className="font-semibold">OpenDuty Cloud</div>
+          <div className="font-semibold">OpenDuty Cloud (trial)</div>
           <time className="text-xs text-muted" dateTime={data.measuredAt}>
             Updated {new Date(data.measuredAt).toISOString().slice(11, 16)} UTC
           </time>
