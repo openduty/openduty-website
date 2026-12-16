@@ -132,7 +132,7 @@ docker run --rm -p 127.0.0.1:3000:3000 openduty-website
 | Scope | Limit or behavior |
 | --- | --- |
 | Requests | One public domain per check. Browser requests must be same-origin. |
-| Quotas | API and MCP share 10 calls per client and 30 per target domain per minute at each Cloudflare location. Each selected region counts separately. |
+| Quotas | API and MCP share 30 calls per client and 30 per target domain per minute at each Cloudflare location. Each selected region counts separately. |
 | Time | One 10-second Worker budget per check. |
 | Page speed | Fresh Chromium session, up to 80 requests and 12 hosts. Navigation stops after 8 seconds or 10 MiB of transfer. |
 | Redirects and files | Up to five public HTTPS redirects. File reads are capped at 512 KiB. Uptime and HTTP checks stop at the first response. |

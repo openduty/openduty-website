@@ -52,7 +52,7 @@ export default function Agents() {
   -H 'Content-Type: application/json' \\
   -d '{"site":"example.com"}'`}</pre>
       <p className="my-6 leading-7 text-muted">
-        Allow up to 10 seconds per check. Each location allows 10 calls per
+        Allow up to 10 seconds per check. Each location allows 30 calls per
         minute per client and 30 per target domain. If the API returns 429, wait
         a minute. For local previews, replace the origin with the preview
         address.

@@ -7,7 +7,7 @@
   "analytics_engine_datasets": [{ "binding": "TOOL_USAGE", "dataset": "openduty_website_tools" }],
   "ratelimits": [
     { "name": "EVENT_LIMIT", "namespace_id": "1403", "simple": { "limit": 60, "period": 60 } },
-    { "name": "CHECK_LIMIT", "namespace_id": "1401", "simple": { "limit": 10, "period": 60 } },
+    { "name": "CHECK_LIMIT", "namespace_id": "1401", "simple": { "limit": 30, "period": 60 } },
     { "name": "SITE_LIMIT", "namespace_id": "1402", "simple": { "limit": 30, "period": 60 } }
   ],
   "build": {
