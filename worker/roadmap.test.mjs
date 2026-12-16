@@ -126,7 +126,7 @@ function fake(t, measure) {
     const location = new URL(url).hostname.split(".")[0];
     const input = JSON.parse(options.body);
     assert.equal(options.headers.Authorization, "Bearer " + token);
-    assert.equal(options.redirect, "error");
+    assert.equal(options.redirect, "manual");
     return Response.json({
       location,
       ...input,
@@ -211,4 +211,13 @@ test("regional quota is charged per region and outages cannot imply agreement", 
     );
   }
   assert.equal(count, 5);
+});
+test("regional checks refuse redirects without forwarding credentials", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () =>
+    Response.redirect("https://elsewhere.invalid/", 307),
+  );
+  const result = await call("api/tools/tls", { site, regions: ["east"] });
+  assert.equal((await result.json()).entries[0].outcome, "Probe unavailable");
+  assert.equal(request.mock.callCount(), 1);
+  assert.equal(request.mock.calls[0].arguments[1].redirect, "manual");
 });

@@ -100,7 +100,7 @@ async function measure(probe, site, input, signal) {
     const result = await read(
       await fetch(probe.origin + "/v1/check", {
         method: "POST",
-        redirect: "error",
+        redirect: "manual",
         signal,
         cache: "no-store",
         headers: {
