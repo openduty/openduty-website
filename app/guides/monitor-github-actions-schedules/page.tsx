@@ -86,6 +86,39 @@ export default function Guide() {
         reports immediately and includes a link to the run. Pin the action to a
         commit SHA if you want to review updates first.
       </p>
+      <h2>Or let OpenDuty start the workflow</h2>
+      <p>
+        If you run OpenDuty yourself, it can also be the scheduler. Instead of a
+        GitHub <code>schedule</code> trigger, give the workflow a{" "}
+        <code>workflow_dispatch</code> trigger and create the schedule under{" "}
+        <b>Heartbeats</b>. OpenDuty stores each due time in PostgreSQL and calls
+        GitHub&rsquo;s workflow dispatch API with a token limited to one
+        repository. A slot that is not accepted in time opens a missed-run
+        incident. A short GitHub outage retries and an ambiguous dispatch is
+        flagged for review, rather than being silently lost.
+      </p>
+      <ul className="list-disc space-y-2 pl-6">
+        <li>
+          Cron fields use an IANA timezone, and the next run can be previewed
+          before you create the schedule.
+        </li>
+        <li>
+          <b>Run now</b> dispatches a real job without changing the next
+          scheduled time, and the history links each run to GitHub.
+        </li>
+        <li>
+          The same heartbeat action reports start, success and failure.
+          Missed starts, overruns and failures open an incident on the service.
+        </li>
+      </ul>
+      <p>
+        Remove any GitHub cron trigger for the same workload first, or it will
+        run twice. An operator must install a GitHub App with{" "}
+        <b>Actions: Read and write</b> on the repositories and approve each
+        workflow in the server configuration. Dispatching does not make GitHub
+        faster: it still queues the job and supplies the runner, so keep the
+        heartbeat check.
+      </p>
       <h2>Choose the interval and grace</h2>
       <p>
         Because GitHub may start the run late, allow for it. For an hourly job
