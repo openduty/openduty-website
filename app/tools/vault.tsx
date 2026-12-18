@@ -30,13 +30,16 @@ const b64 = (u: Uint8Array) =>
 const unb64 = (s: string) =>
   Uint8Array.from(atob(s.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
 
-async function encrypt(kind: Kind, body: Uint8Array, name = "", type = "") {
+async function encrypt(kind: Kind, body: Uint8Array, extra: Uint8Array, name = "", type = "") {
   const header = new TextEncoder().encode(JSON.stringify({ kind, name, type }));
   const plain = new Uint8Array(4 + header.length + body.length);
   new DataView(plain.buffer).setUint32(0, header.length);
   plain.set(header, 4);
   plain.set(body, 4 + header.length);
-  const raw = crypto.getRandomValues(new Uint8Array(32));
+  const seed = new Uint8Array(32 + extra.length);
+  seed.set(crypto.getRandomValues(new Uint8Array(32)));
+  seed.set(extra, 32);
+  const raw = new Uint8Array(await crypto.subtle.digest("SHA-256", seed));
   const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const sealed = new Uint8Array(
@@ -183,27 +186,38 @@ function Create({ kind }: { kind: Kind }) {
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
   const [expires, setExpires] = useState(0);
+  const [step, setStep] = useState<"form" | "entropy">("form");
+  const [picked, setPicked] = useState<File | null>(null);
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (kind === "file") {
+      const f = file.current?.files?.[0] ?? picked;
+      if (!f) return setError("Choose a file.");
+      if (f.size > c.max) return setError("Files can be at most 10 MB.");
+      setPicked(f);
+    } else {
+      const size = new TextEncoder().encode(text).length;
+      if (!size) return setError("Enter some text.");
+      if (size > c.max)
+        return setError(`Text can be at most ${c.max / 1024} KB.`);
+    }
+    setStep("entropy");
+  }
+
+  async function finish(extra: Uint8Array) {
+    setStep("form");
     setBusy(true);
     try {
       let body: Uint8Array, name = "", type = "";
       if (kind === "file") {
-        const f = file.current?.files?.[0];
-        if (!f) throw Error("Choose a file.");
-        if (f.size > c.max) throw Error("Files can be at most 10 MB.");
-        body = new Uint8Array(await f.arrayBuffer());
-        name = f.name;
-        type = f.type;
-      } else {
-        body = new TextEncoder().encode(text);
-        if (!body.length) throw Error("Enter some text.");
-        if (body.length > c.max)
-          throw Error(`Text can be at most ${c.max / 1024} KB.`);
-      }
-      const { out, key } = await encrypt(kind, body, name, type);
+        if (!picked) throw Error("Choose a file.");
+        body = new Uint8Array(await picked.arrayBuffer());
+        name = picked.name;
+        type = picked.type;
+      } else body = new TextEncoder().encode(text);
+      const { out, key } = await encrypt(kind, body, extra, name, type);
       const response = await fetch(`/api/share?kind=${kind}&ttl=${ttl}&views=${views}`, {
         method: "POST",
         body: out as BodyInit,
@@ -214,6 +228,7 @@ function Create({ kind }: { kind: Kind }) {
       setLink(`${location.origin}${location.pathname}#${data.id}.${key}`);
       setExpires(data.expires);
       setText("");
+      setPicked(null);
       if (file.current) file.current.value = "";
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed.");
@@ -240,6 +255,9 @@ function Create({ kind }: { kind: Kind }) {
         </p>
       </div>
     );
+
+  if (step === "entropy")
+    return <EntropyPad onDone={finish} onCancel={() => setStep("form")} />;
 
   return (
     <form onSubmit={submit} className="space-y-5">
@@ -298,6 +316,79 @@ function Create({ kind }: { kind: Kind }) {
         {kind === "paste" && views === 1 && " This text can be opened once."}
       </p>
     </form>
+  );
+}
+
+const SAMPLES = 80;
+
+function EntropyPad({
+  onDone,
+  onCancel,
+}: {
+  onDone: (extra: Uint8Array) => void;
+  onCancel: () => void;
+}) {
+  const samples = useRef<number[]>([]);
+  const last = useRef<[number, number] | null>(null);
+  const [dots, setDots] = useState<[number, number][]>([]);
+  const [count, setCount] = useState(0);
+
+  async function move(e: React.PointerEvent<HTMLDivElement>) {
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - box.left;
+    const y = e.clientY - box.top;
+    if (last.current && Math.hypot(x - last.current[0], y - last.current[1]) < 6) return;
+    last.current = [x, y];
+    if (samples.current.length >= SAMPLES * 3) return;
+    samples.current.push(x, y, performance.now());
+    setDots((d) => [...d.slice(-60), [x, y]]);
+    setCount(samples.current.length / 3);
+    if (samples.current.length >= SAMPLES * 3) {
+      const digest = await crypto.subtle.digest("SHA-256", new Float64Array(samples.current));
+      onDone(new Uint8Array(digest));
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="font-medium">Move your mouse or finger around inside the square.</p>
+      <p className="text-sm text-muted">
+        Your browser already makes strong random keys. Your movements are mixed
+        in as extra randomness, are used once and are never uploaded.
+      </p>
+      <div
+        role="img"
+        aria-label="Randomness pad"
+        onPointerMove={move}
+        className="relative size-72 max-w-full touch-none cursor-crosshair overflow-hidden rounded-xl border border-line bg-sand"
+      >
+        {dots.map(([x, y], i) => (
+          <span
+            key={i}
+            className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent"
+            style={{ left: x, top: y, opacity: 0.2 + (i / dots.length) * 0.8 }}
+          />
+        ))}
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Randomness collected"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round((count / SAMPLES) * 100)}
+        className="h-2 w-72 max-w-full overflow-hidden rounded-full bg-sand"
+      >
+        <div className="h-full bg-accent transition-[width]" style={{ width: (count / SAMPLES) * 100 + "%" }} />
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className="cursor-pointer rounded-lg border border-line px-5 py-3" onClick={() => onDone(new Uint8Array(0))}>
+          Skip
+        </button>
+        <button type="button" className="cursor-pointer rounded-lg px-5 py-3 text-muted hover:text-ink" onClick={onCancel}>
+          Back
+        </button>
+      </div>
+    </div>
   );
 }
 
