@@ -278,3 +278,9 @@ test("http and www requests redirect to the canonical https origin", async () =>
   );
   assert.equal(plain.status, 400);
 });
+
+test("/pricing redirects to the homepage pricing section", async () => {
+  const r = await worker.fetch(new Request("https://openduty.com/pricing"), {});
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get("location"), "https://openduty.com/#pricing");
+});

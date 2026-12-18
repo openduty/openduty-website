@@ -186,6 +186,8 @@ const worker = {
         );
     }
     const path = url.pathname;
+    if (path === "/pricing" || path === "/pricing/")
+      return Response.redirect("https://openduty.com/#pricing", 301);
     if (path === "/api/activity") return activity(request, env);
     if (path === "/api/status") return status(request, env);
     if (path === "/api/paste" || path === "/api/upload" || path.startsWith("/api/share"))

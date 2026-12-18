@@ -14,6 +14,12 @@ export const metadata: Metadata = {
   title: "OpenDuty — Uptime monitoring, hosted or self-hosted",
   description:
     "Open-source uptime monitoring and status pages. Use our hosted service or run it on your own servers.",
+  openGraph: {
+    type: "website",
+    siteName: "OpenDuty",
+    images: [{ url: "https://openduty.com/og.png", width: 1200, height: 630, alt: "OpenDuty" }],
+  },
+  twitter: { card: "summary_large_image", images: ["https://openduty.com/og.png"] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
