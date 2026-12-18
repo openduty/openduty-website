@@ -153,6 +153,12 @@ async function check(host, input, signal, browser, resolver) {
   const result = { host, status: response.status, headersMs };
   if (tool === "headers") {
     await response.body?.cancel();
+    if (response.status >= 500)
+      return reply({
+        host,
+        metrics: { grade: "Not graded", httpStatus: response.status, headersMs },
+        note: "The server answered with an error, so its headers do not describe the real site. Try again later.",
+      });
     const graded = gradeHeaders((name) => response.headers.get(name));
     return reply({
       host,
