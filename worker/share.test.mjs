@@ -102,3 +102,40 @@ test("rate limit and expiry", async () => {
     Date.now = realNow;
   }
 });
+
+test("curl uploads produce one-view links compatible with the browser vault", async () => {
+  const { env, objects } = setup();
+  for (const [path, page, kind, name, data] of [
+    ["/api/paste", "pastebin", "paste", "", new TextEncoder().encode("line 1\nline 2 ✓\n")],
+    ["/api/upload?name=app.log.gz", "send-file", "file", "app.log.gz", bytes(200000)],
+  ]) {
+    const response = await post(path, data, env);
+    assert.equal(response.status, 201);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    const link = new URL(await response.text());
+    assert.equal(link.pathname, "/tools/" + page);
+    assert.match(link.hash, /^#[\w-]{22}\.[\w-]{43}$/);
+    const [id, key] = link.hash.slice(1).split(".");
+    const meta = objects.get(id).storage.m.get("meta");
+    assert.equal(meta.views, 1);
+    assert.ok(Math.abs(meta.expires - Date.now() - 86400000) < 5000);
+    const open = () => post(`/api/share/${id}/open`, null, env);
+    const encrypted = new Uint8Array(await (await open()).arrayBuffer());
+    const aes = await crypto.subtle.importKey("raw", Buffer.from(key, "base64url"), "AES-GCM", false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: encrypted.slice(0, 12) }, aes, encrypted.slice(12));
+    const end = 4 + new DataView(plain).getUint32(0);
+    assert.deepEqual(JSON.parse(new TextDecoder().decode(plain.slice(4, end))), { kind, name, type: "" });
+    assert.deepEqual(new Uint8Array(plain, end), data);
+    assert.equal((await open()).status, 404);
+  }
+});
+
+test("curl uploads enforce limits before storage", async () => {
+  const { env, objects } = setup();
+  assert.equal((await post("/api/paste", Uint8Array.of(255), env)).status, 400);
+  assert.equal((await post("/api/paste", bytes(512 * 1024 + 1), env)).status, 413);
+  assert.equal((await post("/api/upload?views=0", bytes(10), env)).status, 400);
+  assert.equal((await post("/api/paste?ttl=59", bytes(10), env)).status, 400);
+  assert.equal((await post("/api/paste", bytes(10), setup(() => false).env)).status, 429);
+  assert.equal(objects.size, 0);
+});

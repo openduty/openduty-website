@@ -96,8 +96,9 @@ export async function share(request, env) {
   const match = /^\/api\/share(?:\/([A-Za-z0-9_-]{22})\/(meta|open))?$/.exec(
     url.pathname,
   );
-  if (!match) return json({ error: "Not found." }, 404);
-  const [, id, action] = match;
+  const raw = url.pathname === "/api/paste" ? "paste" : url.pathname === "/api/upload" ? "file" : null;
+  if (!match && !raw) return json({ error: "Not found." }, 404);
+  const [, id, action] = match ?? [];
   const method = id ? (action === "meta" ? "GET" : "POST") : "POST";
   if (request.method !== method)
     return new Response(null, { status: 405, headers: { ...headers, Allow: method } });
@@ -126,17 +127,47 @@ export async function share(request, env) {
     });
   }
 
+  if (raw) {
+    if (url.protocol !== "https:") return json({ error: "HTTPS required." }, 400);
+    url.searchParams.set("kind", raw);
+    if (!url.searchParams.has("ttl")) url.searchParams.set("ttl", "86400");
+    if (!url.searchParams.has("views")) url.searchParams.set("views", "1");
+  }
   const p = params(url);
   if (!p) return json({ error: "Check the type, expiry and view count." }, 400);
-  const limit = p.rule.max + OVERHEAD;
+  const limit = p.rule.max + (raw ? 0 : OVERHEAD);
   const length = Number(request.headers.get("content-length"));
-  if (!Number.isSafeInteger(length) || length < 29)
-    return json({ error: "Send the encrypted data with a length." }, 411);
+  if (!Number.isSafeInteger(length) || length < (raw ? 1 : 29))
+    return json({ error: "Send a nonempty body with Content-Length." }, 411);
   if (length > limit)
     return json({ error: "That is larger than the limit for this tool." }, 413);
-  const body = await request.arrayBuffer();
+  let body = await request.arrayBuffer();
   if (body.byteLength !== length)
     return json({ error: "The upload was incomplete." }, 400);
+  let key;
+  if (raw) {
+    if (raw === "paste") {
+      try {
+        new TextDecoder("utf-8", { fatal: true }).decode(body);
+        if (new Uint8Array(body).includes(0)) throw new Error();
+      } catch {
+        return json({ error: "Expected UTF-8 text. Use /api/upload for binary files." }, 400);
+      }
+    }
+    const name = raw === "file" ? (url.searchParams.get("name") || "download").slice(0, 100) : "";
+    const header = new TextEncoder().encode(JSON.stringify({ kind: raw, name, type: "" }));
+    const plain = new Uint8Array(4 + header.length + length);
+    new DataView(plain.buffer).setUint32(0, header.length);
+    plain.set(header, 4);
+    plain.set(new Uint8Array(body), 4 + header.length);
+    key = crypto.getRandomValues(new Uint8Array(32));
+    const aes = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, plain);
+    body = new Uint8Array(iv.length + sealed.byteLength);
+    body.set(iv);
+    body.set(new Uint8Array(sealed), iv.length);
+  }
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   const newId = btoa(String.fromCharCode(...bytes))
     .replaceAll("+", "-")
@@ -154,5 +185,12 @@ export async function share(request, env) {
     },
   );
   if (!created.ok) return json({ error: "Could not store this item." }, 503);
+  if (raw) {
+    const fragment = btoa(String.fromCharCode(...key)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+    const page = raw === "paste" ? "pastebin" : "send-file";
+    return new Response(`${url.origin}/tools/${page}#${newId}.${fragment}\n`, {
+      status: 201, headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
   return json({ id: newId, expires }, 201);
 }

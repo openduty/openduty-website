@@ -215,6 +215,18 @@ ORDER BY day DESC
 
 `POST /api/share?kind=secret|paste|file&ttl=<seconds>&views=<n>` stores an item in a `Share` Durable Object with SQLite storage, which gives atomic one-time reads. `POST /api/share/<id>/open` consumes a view and `GET /api/share/<id>/meta` reads without consuming. Limits are 64 KB for secrets, 512 KB for pastes and 10 MB for files. Expiry is up to 7 days (30 for pastes) and expired items are deleted by an alarm. The `SHARE_LIMIT` binding allows 60 requests per minute per client. Nothing about contents goes to analytics or logs.
 
+### Upload with curl
+
+These endpoints receive plaintext over HTTPS and encrypt it in the Worker before storage. The Worker sees the content and generates the key. Redact logs first. Use the browser form for client-side encryption. Keep the printed link private.
+
+```sh
+tail -n 100 app.log | curl -fsS --data-binary @- https://openduty.com/api/paste
+curl -fsS --data-binary @app.log 'https://openduty.com/api/paste?ttl=900&views=2'
+curl -fsS --data-binary @app.log.gz 'https://openduty.com/api/upload?name=app.log.gz'
+```
+
+POST a raw body with Content-Length. Use `/api/paste` for UTF-8 text up to 512 KiB and `/api/upload` for downloads up to 10 MiB. The optional download name appears in the request URL. Both return a plain-text link valid for one view or 24 hours by default. Set `ttl` in seconds and `views` within the limits above.
+
 ### Cloud activity
 
 `GET /api/activity` provides the homepage with the number of check results recorded in the last 24 hours, the current number of enabled monitors and a UTC measurement timestamp. Each reporting agent contributes its own results. The website Worker needs the encrypted `ACTIVITY_TOKEN` secret. The upstream service caches counts for a minute and the edge caches public responses for 15 seconds. The homepage refreshes once per minute while visible and hides the panel if the service is unavailable.
