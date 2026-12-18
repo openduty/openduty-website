@@ -246,7 +246,15 @@ function Create({ kind }: { kind: Kind }) {
       {kind === "file" ? (
         <label className="block">
           <span className="font-medium">File (up to 10 MB)</span>
-          <input ref={file} type="file" required className={input + " mt-2"} />
+          <input
+            ref={file}
+            type="file"
+            required
+            className={
+              input +
+              " mt-2 cursor-pointer bg-white text-sm text-muted file:mr-4 file:cursor-pointer file:rounded-md file:border-0 file:bg-accent file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-white hover:file:bg-accent-dark focus-visible:border-accent focus-visible:ring-4 focus-visible:ring-accent/15 outline-none"
+            }
+          />
         </label>
       ) : (
         <label className="block">
