@@ -249,3 +249,25 @@ test("custom DNS verifies the response ID and question and preserves TTL", () =>
   assert.throws(() => readAnswer(data, 9, "example.org", "A"));
   assert.throws(() => readAnswer(data, 9, "example.com", "AAAA"));
 });
+
+test("http and www requests redirect to the canonical https origin", async () => {
+  const go = (url, method = "GET") =>
+    worker.fetch(new Request(url, { method }), {});
+  for (const [from, status] of [
+    ["http://openduty.com/tools?a=1", 301],
+    ["https://www.openduty.com/tools?a=1", 301],
+    ["http://www.openduty.com/tools?a=1", 301],
+  ]) {
+    const r = await go(from);
+    assert.equal(r.status, status, from);
+    assert.equal(r.headers.get("location"), "https://openduty.com/tools?a=1");
+  }
+  const post = await go("https://www.openduty.com/api/tools/tls", "POST");
+  assert.equal(post.status, 308);
+  assert.equal(post.headers.get("location"), "https://openduty.com/api/tools/tls");
+  const plain = await worker.fetch(
+    new Request("http://openduty.com/api/paste", { method: "POST" }),
+    { SHARE_LIMIT: { limit: async () => ({ success: true }) } },
+  );
+  assert.equal(plain.status, 400);
+});

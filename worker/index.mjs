@@ -170,6 +170,17 @@ async function check(host, input, signal, browser, resolver) {
 const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (
+      ["openduty.com", "www.openduty.com"].includes(url.hostname) &&
+      (url.hostname === "www.openduty.com" || url.protocol === "http:")
+    ) {
+      const safe = ["GET", "HEAD"].includes(request.method);
+      if (url.hostname !== "openduty.com" || safe)
+        return Response.redirect(
+          "https://openduty.com" + url.pathname + url.search,
+          safe ? 301 : 308,
+        );
+    }
     const path = url.pathname;
     if (path === "/api/activity") return activity(request, env);
     if (path === "/api/status") return status(request, env);
