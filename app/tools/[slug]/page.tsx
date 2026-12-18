@@ -5,7 +5,7 @@ import { Generator } from "../workbench";
 import { Switcher } from "../switcher";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Terminal } from "lucide-react";
+import { ArrowLeft, ArrowRight, Terminal } from "lucide-react";
 import catalog from "../catalog.json";
 import { CronTester } from "../cron-tester";
 import { Checker } from "../checker";
@@ -116,6 +116,15 @@ export default async function ToolPage(props: Props) {
             ))}
           </dl>
         </section>
+      )}
+      {["uptime", "health", "speed", "http", "tls", "domain"].includes(t.id) && (
+        <a
+          href="https://app.openduty.com"
+          className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-line px-5 py-4 font-semibold text-accent hover:bg-sand"
+        >
+          Monitor your site continuously with OpenDuty
+          <ArrowRight aria-hidden size={18} />
+        </a>
       )}
       <nav
         aria-label="Related resources"
