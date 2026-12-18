@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ChevronDown } from "lucide-react";
 
 type Kind = "secret" | "paste" | "file";
 const MB = 1024 * 1024;
@@ -62,6 +63,42 @@ const safeName = (name: string) =>
 const input = "w-full rounded-lg border border-line p-3";
 const primary =
   "cursor-pointer rounded-lg bg-accent px-5 py-3 font-medium text-white hover:bg-accent-dark disabled:opacity-60";
+
+function Select({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  options: readonly (readonly [string, number])[];
+}) {
+  return (
+    <label className="flex flex-col gap-1.5 text-sm font-medium">
+      {label}
+      <span className="relative block">
+        <select
+          className="w-full min-w-40 cursor-pointer appearance-none rounded-lg border border-line bg-white py-3 pr-10 pl-4 text-base font-normal outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+        >
+          {options.map(([name, v]) => (
+            <option key={v} value={v}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          aria-hidden
+          size={16}
+          className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted"
+        />
+      </span>
+    </label>
+  );
+}
 
 export function Vault({ kind }: { kind: Kind }) {
   const hash = useSyncExternalStore(
@@ -170,28 +207,21 @@ function Create({ kind }: { kind: Kind }) {
           />
         </label>
       )}
-      <div className="flex flex-wrap gap-5">
-        <label>
-          Expires after{" "}
-          <select className="rounded-lg border border-line p-2" value={ttl} onChange={(e) => setTtl(Number(e.target.value))}>
-            {c.ttl.map(([label, seconds]) => (
-              <option key={seconds} value={seconds}>{label}</option>
-            ))}
-          </select>
-        </label>
+      <div className="flex flex-wrap items-end gap-5">
+        <Select label="Expires after" value={ttl} onChange={setTtl} options={c.ttl} />
         {kind === "paste" && (
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 py-3">
             <input type="checkbox" checked={views === 0} onChange={(e) => setViews(e.target.checked ? 0 : 1)} />
             Allow many views until it expires
           </label>
         )}
         {kind === "file" && (
-          <label>
-            Downloads{" "}
-            <select className="rounded-lg border border-line p-2" value={views} onChange={(e) => setViews(Number(e.target.value))}>
-              {[1, 3, 10].map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
-          </label>
+          <Select
+            label="Downloads"
+            value={views}
+            onChange={setViews}
+            options={[["1", 1], ["3", 3], ["10", 10]]}
+          />
         )}
       </div>
       <button className={primary} disabled={busy}>
