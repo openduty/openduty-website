@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ChevronDown } from "lucide-react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { Check, ChevronDown } from "lucide-react";
 
 type Kind = "secret" | "paste" | "file";
 const MB = 1024 * 1024;
@@ -75,28 +75,84 @@ function Select({
   onChange: (value: number) => void;
   options: readonly (readonly [string, number])[];
 }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const selected = Math.max(0, options.findIndex(([, v]) => v === value));
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    addEventListener("pointerdown", close);
+    return () => removeEventListener("pointerdown", close);
+  }, [open]);
+  const choose = (i: number) => {
+    onChange(options[i][1]);
+    setOpen(false);
+  };
+  const toggle = () => {
+    setActive(selected);
+    setOpen(!open);
+  };
   return (
-    <label className="flex flex-col gap-1.5 text-sm font-medium">
-      {label}
-      <span className="relative block">
-        <select
-          className="w-full min-w-40 cursor-pointer appearance-none rounded-lg border border-line bg-white py-3 pr-10 pl-4 text-base font-normal outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-        >
-          {options.map(([name, v]) => (
-            <option key={v} value={v}>
-              {name}
-            </option>
-          ))}
-        </select>
+    <div ref={root} className="relative flex flex-col gap-1.5 text-sm font-medium">
+      <span id={id}>{label}</span>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-labelledby={id}
+        onClick={toggle}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+          else if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+            e.preventDefault();
+            if (!open) return toggle();
+            setActive((i) =>
+              Math.min(options.length - 1, Math.max(0, i + (e.key === "ArrowDown" ? 1 : -1))),
+            );
+          } else if (open && e.key === "Enter") {
+            e.preventDefault();
+            choose(active);
+          }
+        }}
+        className="flex min-w-44 cursor-pointer items-center justify-between gap-6 rounded-xl border border-line bg-white py-3 pr-3.5 pl-4 text-left text-base font-normal outline-none transition-colors hover:border-accent/50 focus-visible:border-accent focus-visible:ring-4 focus-visible:ring-accent/15 aria-expanded:border-accent aria-expanded:ring-4 aria-expanded:ring-accent/15"
+      >
+        {options[selected][0]}
         <ChevronDown
           aria-hidden
           size={16}
-          className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted"
+          className={"text-muted transition-transform " + (open ? "rotate-180" : "")}
         />
-      </span>
-    </label>
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          aria-labelledby={id}
+          className="absolute top-full left-0 z-10 mt-2 w-full min-w-44 rounded-xl border border-line bg-white p-1.5 shadow-lg shadow-ink/10"
+        >
+          {options.map(([name, v], i) => (
+            <li
+              key={v}
+              role="option"
+              aria-selected={v === value}
+              onPointerEnter={() => setActive(i)}
+              onClick={() => choose(i)}
+              className={
+                "flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-base font-normal " +
+                (i === active ? "bg-accent/10 text-accent " : "") +
+                (v === value ? "font-medium" : "")
+              }
+            >
+              {name}
+              {v === value && <Check aria-hidden size={16} />}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
