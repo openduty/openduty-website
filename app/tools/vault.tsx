@@ -223,8 +223,9 @@ function Create({ kind }: { kind: Kind }) {
         body: out as BodyInit,
         headers: { "Content-Type": "application/octet-stream" },
       });
-      const data = await response.json();
-      if (!response.ok) throw Error(data.error ?? "Upload failed.");
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok)
+        throw Error(data.error ?? "Upload failed. The sharing service is not available here, please try again.");
       setLink(`${location.origin}${location.pathname}#${data.id}.${key}`);
       setExpires(data.expires);
       setText("");
