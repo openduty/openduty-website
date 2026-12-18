@@ -43,17 +43,38 @@ export function VaultPage({
       <p className="mb-8 text-lg leading-relaxed text-muted">{hint}</p>
       <Vault kind={kind} />
       {kind !== "secret" && (
-        <details className="mt-6 text-sm">
-          <summary className="cursor-pointer font-medium">Share with curl</summary>
+        <section className="mt-10 text-sm" aria-labelledby="curl">
+          <h2 id="curl" className="text-xl font-semibold">
+            Share from the command line
+          </h2>
           <p className="my-3 text-muted">
-            curl sends the original content over HTTPS. OpenDuty encrypts it on receipt.
-            Redact sensitive logs first or use the browser form for local encryption.
+            No agent, CLI or account is needed, only curl. Each command prints
+            a link that defaults to one view and 24 hours.
           </p>
-          <pre className="overflow-x-auto rounded-lg border border-line p-3"><code>{kind === "paste"
-            ? "tail -n 100 app.log | curl -fsS --data-binary @- https://openduty.com/api/paste"
-            : "curl -fsS --data-binary @app.log 'https://openduty.com/api/upload?name=app.log'"}</code></pre>
-          <p className="mt-3 text-muted">The returned link expires after one view or 24 hours, whichever comes first.</p>
-        </details>
+          {(kind === "paste"
+            ? [
+                ["Create a paste", 'echo "Hello world" | curl -fsS --data-binary @- https://openduty.com/api/paste'],
+                ["Share recent logs", "journalctl -n 100 | curl -fsS --data-binary @- https://openduty.com/api/paste"],
+              ]
+            : [
+                ["Upload a downloadable file", "curl -fsS --data-binary @app.log 'https://openduty.com/api/upload?name=app.log'"],
+              ]
+          ).map(([name, command]) => (
+            <div key={name} className="mt-4">
+              <h3 className="font-medium">{name}</h3>
+              <pre className="mt-2 overflow-x-auto rounded-lg border border-line bg-sand p-3">
+                <code>{command}</code>
+              </pre>
+            </div>
+          ))}
+          <p className="mt-4 text-muted">
+            Add <code>?ttl=900&amp;views=2</code> to set the expiry in seconds
+            and the number of views. curl uploads use HTTPS and are encrypted on
+            our server before storage, so the Worker sees the content while it
+            handles the request. Redact sensitive logs first. Browser uploads on
+            this page are encrypted locally and we never see the key.
+          </p>
+        </section>
       )}
       <p className="mt-10 border-t border-line pt-5 text-sm text-muted">
         The browser form encrypts locally with AES-256-GCM. The key stays in
