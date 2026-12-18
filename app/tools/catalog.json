@@ -35,6 +35,13 @@
     "hint": "Read the first HTTPS response code and selected headers without following redirects."
   },
   {
+    "id": "headers",
+    "slug": "security-headers",
+    "group": "Web",
+    "title": "Security headers",
+    "hint": "Grade HSTS, Content-Security-Policy, framing and other response headers on the first HTTPS response, with fixes."
+  },
+  {
     "id": "redirects",
     "slug": "redirect-checker",
     "group": "Web",
@@ -110,6 +117,13 @@
     "group": "Planning",
     "title": "Uptime calculator",
     "hint": "Convert an availability target into a downtime budget for a day, week, month and year."
+  },
+  {
+    "id": "slo",
+    "slug": "slo-error-budget-calculator",
+    "group": "Planning",
+    "title": "SLO error budget",
+    "hint": "Turn an availability target into a downtime budget, then see the remaining minutes and burn rate."
   },
   {
     "id": "cron",

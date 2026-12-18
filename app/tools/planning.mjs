@@ -143,3 +143,34 @@ ${updates ? "<h2>Incident updates</h2><p>" + escapeHtml(updates) + "</p>" : ""}
 <small>Static snapshot · Last updated <time>${stamp}</time></small></main></html>`;
   return { page, html };
 }
+
+export function slo({ target, windowDays, elapsedDays, downtimeMinutes }) {
+  if (!(target > 0 && target < 100))
+    throw new InputError("Choose an availability target above 0% and below 100%.");
+  if (!(windowDays >= 1))
+    throw new InputError("The SLO window must be at least one day.");
+  if (!(elapsedDays > 0 && elapsedDays <= windowDays))
+    throw new InputError("Days elapsed must be above 0 and no more than the window.");
+  const budget = (windowDays * 1440 * (100 - target)) / 100;
+  const remaining = budget - downtimeMinutes;
+  const burnRate = downtimeMinutes / budget / (elapsedDays / windowDays);
+  const projected = (downtimeMinutes / elapsedDays) * windowDays;
+  const round = (n) => +n.toFixed(2);
+  return {
+    metrics: {
+      downtimeBudgetMinutes: round(budget),
+      downtimeMinutes: round(downtimeMinutes),
+      remainingMinutes: round(remaining),
+      budgetUsed: round((downtimeMinutes / budget) * 100) + "%",
+      burnRate: round(burnRate),
+      projectedDowntimeMinutes: round(projected),
+      status:
+        remaining < 0
+          ? "Overrun"
+          : burnRate > 1
+            ? "Burning faster than the budget allows"
+            : "On track",
+    },
+    note: "A burn rate of 1 spends the budget exactly at the end of the window. Above 1 the budget runs out early. Zero means no downtime so far.",
+  };
+}

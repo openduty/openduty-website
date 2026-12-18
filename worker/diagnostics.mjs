@@ -4,7 +4,7 @@ import { XMLParser, XMLValidator } from "fast-xml-parser";
 import resolvers from "../app/tools/resolvers.json" with { type: "json" };
 import options from "../app/tools/options.json" with { type: "json" };
 
-import { InputError, postmortem, snapshot } from "../app/tools/planning.mjs";
+import { InputError, postmortem, slo, snapshot } from "../app/tools/planning.mjs";
 export { InputError };
 
 export function calculate(input) {
@@ -48,6 +48,7 @@ export function calculate(input) {
     )
       throw new InputError("Check the value for " + field.label + ".");
   }
+  if (input.tool === "slo") return slo(input);
   if (input.tool === "sla") {
     const seconds = (86400 * (100 - input.target)) / 100;
     return {

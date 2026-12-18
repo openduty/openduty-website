@@ -1,6 +1,7 @@
 import { activity } from "./activity.mjs";
 import { status } from "./status.mjs";
 import { share } from "./share.mjs";
+import { gradeHeaders } from "../app/tools/headers.mjs";
 import { count, browserEvent } from "./events.mjs";
 import { uptimeBadge } from "../app/tools/badge.mjs";
 import { locations, selection, compare } from "./regions.mjs";
@@ -150,6 +151,21 @@ async function check(host, input, signal, browser, resolver) {
   });
   const headersMs = Date.now() - start;
   const result = { host, status: response.status, headersMs };
+  if (tool === "headers") {
+    await response.body?.cancel();
+    const graded = gradeHeaders((name) => response.headers.get(name));
+    return reply({
+      host,
+      ...graded,
+      metrics: { ...graded.metrics, httpStatus: response.status, headersMs },
+      note:
+        "Graded the first HTTPS response" +
+        (response.status >= 300 && response.status < 400
+          ? " (a redirect; redirects are not followed, so check the final page too)"
+          : "") +
+        ". Scoring criteria are listed below.",
+    });
+  }
   if (tool === "http") {
     result.headers = Object.fromEntries(
       [

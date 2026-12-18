@@ -23,12 +23,12 @@ export const workflows = [
   {
     feature: "investigation",
     label: "Investigate changes and failures",
-    tools: ["email", "robots", "sitemap"],
+    tools: ["email", "robots", "sitemap", "headers"],
   },
   {
     feature: "learning",
     label: "Review incidents and availability",
-    tools: ["sla", "cost", "postmortem"],
+    tools: ["sla", "slo", "cost", "postmortem"],
   },
   {
     feature: "status",

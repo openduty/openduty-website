@@ -22,6 +22,8 @@ import {
   Timer,
   Clock,
   Calculator,
+  ShieldCheck,
+  Target,
 } from "lucide-react";
 import catalog from "./catalog.json";
 const icons = {
@@ -31,6 +33,7 @@ const icons = {
   uptime: Globe,
   tls: LockKeyhole,
   http: FileCode2,
+  headers: ShieldCheck,
   redirects: Route,
   vitals: ChartNoAxesCombined,
   screenshot: Monitor,
@@ -42,6 +45,7 @@ const icons = {
   robots: Bot,
   sitemap: Workflow,
   sla: Timer,
+  slo: Target,
   cron: Clock,
   cost: Calculator,
   postmortem: FileCode2,

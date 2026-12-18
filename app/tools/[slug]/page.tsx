@@ -9,6 +9,7 @@ import { ArrowLeft, Terminal } from "lucide-react";
 import catalog from "../catalog.json";
 import { CronTester } from "../cron-tester";
 import { Checker } from "../checker";
+import { criteria } from "../headers.mjs";
 
 export function generateStaticParams() {
   return catalog.map(({ slug }) => ({ slug }));
@@ -95,6 +96,27 @@ export default async function ToolPage(props: Props) {
           </Link>
         </p>
       )}
+      {t.id === "headers" && (
+        <section className="mt-10" aria-labelledby="criteria">
+          <h2 id="criteria" className="text-2xl font-semibold">
+            Scoring criteria
+          </h2>
+          <p className="mt-2 max-w-2xl text-muted">
+            The score is out of 100 and uses only the first HTTPS response.
+            Grades: A+ 95, A 85, B 70, C 55, D 40, F below 40.
+          </p>
+          <dl className="mt-4 divide-y divide-line">
+            {criteria.map(([name, points, rule]) => (
+              <div key={name} className="py-3">
+                <dt className="font-medium">
+                  {name} <span className="text-muted">· {points} points</span>
+                </dt>
+                <dd className="mt-1 text-sm leading-6 text-muted">{rule}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       <nav
         aria-label="Related resources"
         className="mt-6 flex flex-wrap gap-x-6 gap-y-3 border-t border-line pt-5 text-sm font-medium text-accent"
@@ -108,6 +130,11 @@ export default async function ToolPage(props: Props) {
         {["dns", "tls", "propagation", "records"].includes(t.id) && (
           <Link href="/guides/verify-dns-and-tls">
             DNS and TLS walkthrough →
+          </Link>
+        )}
+        {["uptime", "sla"].includes(t.id) && (
+          <Link href="/tools/slo-error-budget-calculator">
+            Calculate an error budget →
           </Link>
         )}
         {["sla", "statuspage", "uptime"].includes(t.id) && (
