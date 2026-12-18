@@ -12,7 +12,7 @@ import {
   FileCode2,
 } from "lucide-react";
 import { Share, Received } from "./share";
-import { privateMode } from "../track";
+import { privateMode, track } from "../track";
 import { Regions } from "./regions";
 import { Waterfall, type SpeedReport } from "./waterfall";
 import resolvers from "./resolvers.json";
@@ -150,7 +150,7 @@ type Report = {
   records?: { type: string; address: string; ttl: number }[];
 };
 
-function Results({ report }: { report: Report }) {
+function Results({ report, cta }: { report: Report; cta: boolean }) {
   const { status, records, headers, headersMs, speed } = report;
   const redirect = status >= 300 && status < 400;
   const title = speed
@@ -236,12 +236,14 @@ function Results({ report }: { report: Report }) {
           )}
         </>
       )}
-      <a
-        href={APP}
-        className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline"
-      >
-        Set up continuous monitoring <ArrowRight size={16} />
-      </a>
+      {!cta && (
+        <a
+          href={APP}
+          className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline"
+        >
+          Set up continuous monitoring <ArrowRight size={16} />
+        </a>
+      )}
     </div>
   );
 }
@@ -255,6 +257,15 @@ type Field = {
   optional?: boolean;
   placeholder?: string;
 };
+const monitorCta = {
+  uptime: "Monitor this URL every minute with OpenDuty",
+  health: "Monitor this site every minute with OpenDuty",
+  speed: "Track this page's response time with OpenDuty",
+  http: "Monitor this URL every minute with OpenDuty",
+  tls: "Get alerted before this certificate expires",
+  domain: "Get alerted before this domain expires",
+} as const;
+
 export function Checker({ selected }: { selected?: string }) {
   const [active, setTest] = useState<(typeof tests)[number]>(tests[0]);
   const test = catalog.find((t) => t.id === selected) ?? active;
@@ -263,6 +274,7 @@ export function Checker({ selected }: { selected?: string }) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [resolver, setResolver] = useState("");
   const [checked, setChecked] = useState("");
+  const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState("");
@@ -297,6 +309,7 @@ export function Checker({ selected }: { selected?: string }) {
         values.regions = form.getAll("regions").map(String);
         form.delete("regions");
       }
+      setTarget(String(form.get("site") ?? ""));
       for (const [key, value] of form.entries())
         if (value !== "")
           values[key] =
@@ -514,8 +527,20 @@ export function Checker({ selected }: { selected?: string }) {
           </p>
         )}
         {summary && <SummaryView data={summary} />}
-        {report && <Results report={report} />}
+        {report && (
+          <Results report={report} cta={Object.hasOwn(monitorCta, test.id)} />
+        )}
       </div>
+      {target && (report || summary) && Object.hasOwn(monitorCta, test.id) && (
+        <a
+          href={`${APP}/checks/?target=${encodeURIComponent("https://" + target)}&source=${test.id}`}
+          onClick={() => track("app", test.id)}
+          className="mt-6 flex items-center justify-between gap-4 rounded-xl bg-accent px-5 py-4 font-semibold text-white hover:bg-accent-dark"
+        >
+          {monitorCta[test.id as keyof typeof monitorCta]}
+          <ArrowRight aria-hidden size={18} />
+        </a>
+      )}
       {!planning && test.id !== "screenshot" && (report || summary) && (
         <Share
           key={checked}
