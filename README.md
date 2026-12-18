@@ -209,6 +209,12 @@ ORDER BY day DESC
 
 [Report a website issue](https://github.com/openduty/openduty-website/issues/new) · [Website roadmap](https://github.com/openduty/openduty-website/issues/10) · [OpenDuty core](https://github.com/openduty/openduty)
 
+### Encrypted sharing tools
+
+`/tools/secret-share`, `/tools/pastebin` and `/tools/send-file` encrypt in the browser with AES-256-GCM. The key stays in the URL fragment, so the Worker stores only ciphertext. They are intentionally not part of the tools API or MCP catalog, because an agent would need the key.
+
+`POST /api/share?kind=secret|paste|file&ttl=<seconds>&views=<n>` stores an item in a `Share` Durable Object with SQLite storage, which gives atomic one-time reads. `POST /api/share/<id>/open` consumes a view and `GET /api/share/<id>/meta` reads without consuming. Limits are 64 KB for secrets, 512 KB for pastes and 10 MB for files. Expiry is up to 7 days (30 for pastes) and expired items are deleted by an alarm. The `SHARE_LIMIT` binding allows 60 requests per minute per client. Nothing about contents goes to analytics or logs.
+
 ### Cloud activity
 
 `GET /api/activity` provides the homepage with the number of check results recorded in the last 24 hours, the current number of enabled monitors and a UTC measurement timestamp. Each reporting agent contributes its own results. The website Worker needs the encrypted `ACTIVITY_TOKEN` secret. The upstream service caches counts for a minute and the edge caches public responses for 15 seconds. The homepage refreshes once per minute while visible and hides the panel if the service is unavailable.

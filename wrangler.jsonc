@@ -8,8 +8,11 @@
   "ratelimits": [
     { "name": "EVENT_LIMIT", "namespace_id": "1403", "simple": { "limit": 60, "period": 60 } },
     { "name": "CHECK_LIMIT", "namespace_id": "1401", "simple": { "limit": 30, "period": 60 } },
+    { "name": "SHARE_LIMIT", "namespace_id": "1404", "simple": { "limit": 60, "period": 60 } },
     { "name": "SITE_LIMIT", "namespace_id": "1402", "simple": { "limit": 30, "period": 60 } }
   ],
+  "durable_objects": { "bindings": [{ "name": "SHARE", "class_name": "Share" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Share"] }],
   "build": {
     "command": "npm run build:workers"
   },

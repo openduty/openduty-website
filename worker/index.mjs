@@ -1,5 +1,6 @@
 import { activity } from "./activity.mjs";
 import { status } from "./status.mjs";
+import { share } from "./share.mjs";
 import { count, browserEvent } from "./events.mjs";
 import { uptimeBadge } from "../app/tools/badge.mjs";
 import { locations, selection, compare } from "./regions.mjs";
@@ -23,6 +24,8 @@ function reply(data, status = 200) {
     headers: { "Cache-Control": "no-store" },
   });
 }
+
+export { Share } from "./share.mjs";
 
 export function hostname(value) {
   if (typeof value !== "string") return null;
@@ -170,6 +173,7 @@ const worker = {
     const path = url.pathname;
     if (path === "/api/activity") return activity(request, env);
     if (path === "/api/status") return status(request, env);
+    if (path.startsWith("/api/share")) return share(request, env);
     if (path.startsWith("/badges/uptime/")) {
       const match =
         /^\/badges\/uptime\/(24h|7d|30d|90d|365d)\/(\d{1,3}(?:\.\d{1,5})?)\.svg$/.exec(

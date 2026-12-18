@@ -1,0 +1,275 @@
+"use client";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+type Kind = "secret" | "paste" | "file";
+const MB = 1024 * 1024;
+const config = {
+  secret: {
+    max: 64 * 1024,
+    label: "Secret",
+    ttl: [["1 hour", 3600], ["1 day", 86400], ["7 days", 604800]],
+    ttlDefault: 86400,
+  },
+  paste: {
+    max: 512 * 1024,
+    label: "Text",
+    ttl: [["1 hour", 3600], ["1 day", 86400], ["7 days", 604800], ["30 days", 2592000]],
+    ttlDefault: 86400,
+  },
+  file: {
+    max: 10 * MB,
+    label: "File",
+    ttl: [["1 hour", 3600], ["1 day", 86400], ["7 days", 604800]],
+    ttlDefault: 86400,
+  },
+} as const;
+
+const b64 = (u: Uint8Array) =>
+  btoa(String.fromCharCode(...u)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+const unb64 = (s: string) =>
+  Uint8Array.from(atob(s.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
+
+async function encrypt(kind: Kind, body: Uint8Array, name = "", type = "") {
+  const header = new TextEncoder().encode(JSON.stringify({ kind, name, type }));
+  const plain = new Uint8Array(4 + header.length + body.length);
+  new DataView(plain.buffer).setUint32(0, header.length);
+  plain.set(header, 4);
+  plain.set(body, 4 + header.length);
+  const raw = crypto.getRandomValues(new Uint8Array(32));
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const sealed = new Uint8Array(
+    await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain),
+  );
+  const out = new Uint8Array(12 + sealed.length);
+  out.set(iv);
+  out.set(sealed, 12);
+  return { out, key: b64(raw) };
+}
+
+async function decrypt(data: Uint8Array, keyText: string) {
+  const key = await crypto.subtle.importKey("raw", unb64(keyText), "AES-GCM", false, ["decrypt"]);
+  const plain = new Uint8Array(
+    await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.slice(0, 12) }, key, data.slice(12)),
+  );
+  const length = new DataView(plain.buffer).getUint32(0);
+  const header = JSON.parse(new TextDecoder().decode(plain.slice(4, 4 + length)));
+  return { header, body: plain.slice(4 + length) };
+}
+
+const safeName = (name: string) =>
+  name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").slice(0, 100) || "download";
+const input = "w-full rounded-lg border border-line p-3";
+const primary =
+  "cursor-pointer rounded-lg bg-accent px-5 py-3 font-medium text-white hover:bg-accent-dark disabled:opacity-60";
+
+export function Vault({ kind }: { kind: Kind }) {
+  const hash = useSyncExternalStore(
+    (notify) => {
+      addEventListener("hashchange", notify);
+      return () => removeEventListener("hashchange", notify);
+    },
+    () => location.hash.slice(1),
+    () => null,
+  );
+  if (hash === null) return null;
+  return /^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}$/.test(hash) ? (
+    <Open kind={kind} hash={hash} />
+  ) : (
+    <Create kind={kind} />
+  );
+}
+
+function Create({ kind }: { kind: Kind }) {
+  const c = config[kind];
+  const [text, setText] = useState("");
+  const file = useRef<HTMLInputElement>(null);
+  const [ttl, setTtl] = useState<number>(c.ttlDefault);
+  const [views, setViews] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [link, setLink] = useState("");
+  const [expires, setExpires] = useState(0);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      let body: Uint8Array, name = "", type = "";
+      if (kind === "file") {
+        const f = file.current?.files?.[0];
+        if (!f) throw Error("Choose a file.");
+        if (f.size > c.max) throw Error("Files can be at most 10 MB.");
+        body = new Uint8Array(await f.arrayBuffer());
+        name = f.name;
+        type = f.type;
+      } else {
+        body = new TextEncoder().encode(text);
+        if (!body.length) throw Error("Enter some text.");
+        if (body.length > c.max)
+          throw Error(`Text can be at most ${c.max / 1024} KB.`);
+      }
+      const { out, key } = await encrypt(kind, body, name, type);
+      const response = await fetch(`/api/share?kind=${kind}&ttl=${ttl}&views=${views}`, {
+        method: "POST",
+        body: out as BodyInit,
+        headers: { "Content-Type": "application/octet-stream" },
+      });
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error ?? "Upload failed.");
+      setLink(`${location.origin}${location.pathname}#${data.id}.${key}`);
+      setExpires(data.expires);
+      setText("");
+      if (file.current) file.current.value = "";
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (link)
+    return (
+      <div className="space-y-4" role="status">
+        <p className="font-medium">Your link is ready.</p>
+        <input readOnly aria-label="Link" className={input + " font-mono text-sm"} value={link} onFocus={(e) => e.target.select()} />
+        <div className="flex flex-wrap gap-3">
+          <button className={primary} onClick={() => navigator.clipboard?.writeText(link)}>Copy link</button>
+          <button className="cursor-pointer rounded-lg border border-line px-5 py-3" onClick={() => setLink("")}>Create another</button>
+        </div>
+        <p className="text-sm text-muted">
+          Expires {new Date(expires).toUTCString()}.
+          {views === 1 ? " It can be opened once." : views === 0 ? " It can be opened until it expires." : ` It can be opened ${views} times.`}{" "}
+          The decryption key is in the part of the link after #, which is never
+          sent to our server. Anyone with the whole link can open it, and we
+          cannot recover it if you lose the link.
+        </p>
+      </div>
+    );
+
+  return (
+    <form onSubmit={submit} className="space-y-5">
+      {kind === "file" ? (
+        <label className="block">
+          <span className="font-medium">File (up to 10 MB)</span>
+          <input ref={file} type="file" required className={input + " mt-2"} />
+        </label>
+      ) : (
+        <label className="block">
+          <span className="font-medium">{c.label}</span>
+          <textarea
+            required
+            rows={kind === "secret" ? 5 : 12}
+            maxLength={c.max}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            className={input + " mt-2 font-mono text-sm"}
+            autoComplete="off"
+            spellCheck={false}
+          />
+        </label>
+      )}
+      <div className="flex flex-wrap gap-5">
+        <label>
+          Expires after{" "}
+          <select className="rounded-lg border border-line p-2" value={ttl} onChange={(e) => setTtl(Number(e.target.value))}>
+            {c.ttl.map(([label, seconds]) => (
+              <option key={seconds} value={seconds}>{label}</option>
+            ))}
+          </select>
+        </label>
+        {kind === "paste" && (
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={views === 0} onChange={(e) => setViews(e.target.checked ? 0 : 1)} />
+            Allow many views until it expires
+          </label>
+        )}
+        {kind === "file" && (
+          <label>
+            Downloads{" "}
+            <select className="rounded-lg border border-line p-2" value={views} onChange={(e) => setViews(Number(e.target.value))}>
+              {[1, 3, 10].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+      <button className={primary} disabled={busy}>
+        {busy ? "Encrypting…" : "Encrypt and create link"}
+      </button>
+      {error && <p role="alert" className="font-medium text-red-700">{error}</p>}
+      <p className="text-sm text-muted">
+        Your browser encrypts the {kind === "file" ? "file" : "text"} before
+        upload. We store only the encrypted data, and we do not see the key.
+        {kind === "paste" && views === 1 && " This text can be opened once."}
+      </p>
+    </form>
+  );
+}
+
+function Open({ kind, hash }: { kind: Kind; hash: string }) {
+  const [id, key] = hash.split(".");
+  const [state, setState] = useState<"loading" | "ready" | "gone" | "done" | "failed">("loading");
+  const [info, setInfo] = useState<{ views: number; expires: number; size: number; kind: Kind } | null>(null);
+  const [text, setText] = useState("");
+  const [download, setDownload] = useState<{ url: string; name: string } | null>(null);
+
+  useEffect(() => {
+    fetch(`/api/share/${id}/meta`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((m) => { setInfo(m); setState("ready"); })
+      .catch(() => setState("gone"));
+  }, [id]);
+  useEffect(() => () => { if (download) URL.revokeObjectURL(download.url); }, [download]);
+
+  async function reveal() {
+    setState("loading");
+    try {
+      const response = await fetch(`/api/share/${id}/open`, { method: "POST" });
+      if (!response.ok) return setState("gone");
+      history.replaceState(null, "", location.pathname);
+      const { header, body } = await decrypt(new Uint8Array(await response.arrayBuffer()), key);
+      if (header.kind === "file") {
+        const name = safeName(String(header.name));
+        setDownload({ url: URL.createObjectURL(new Blob([body as BlobPart], { type: "application/octet-stream" })), name });
+      } else setText(new TextDecoder().decode(body));
+      setState("done");
+    } catch {
+      setState("failed");
+    }
+  }
+
+  if (state === "loading") return <p role="status">Loading…</p>;
+  if (state === "gone")
+    return <p role="alert" className="font-medium">This link has expired or was already used.</p>;
+  if (state === "failed")
+    return <p role="alert" className="font-medium">This item could not be decrypted. Check that the link is complete.</p>;
+  if (state === "done")
+    return download ? (
+      <div className="space-y-3" role="status">
+        <a href={download.url} download={download.name} className={primary + " inline-block"}>Download {download.name}</a>
+        <p className="text-sm text-muted">Only open files from people you trust. We cannot scan encrypted files.</p>
+      </div>
+    ) : (
+      <div className="space-y-3">
+        <textarea readOnly aria-label="Decrypted text" rows={kind === "secret" ? 5 : 14} value={text} className={input + " font-mono text-sm"} />
+        <button className={primary} onClick={() => navigator.clipboard?.writeText(text)}>Copy</button>
+        <p className="text-sm text-muted">Copy it now: closing this page may delete it for good.</p>
+      </div>
+    );
+  return (
+    <div className="space-y-4">
+      <p>
+        {info?.views === 1
+          ? "This can be opened once. Opening it deletes it."
+          : info?.views
+            ? `${info.views} views left.`
+            : "This can be opened until it expires."}{" "}
+        Expires {info && new Date(info.expires).toUTCString()}.
+      </p>
+      <button className={primary} onClick={reveal}>
+        {info?.kind === "file" ? "Decrypt and prepare download" : "Reveal"}
+      </button>
+    </div>
+  );
+}

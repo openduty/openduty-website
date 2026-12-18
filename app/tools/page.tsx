@@ -29,6 +29,26 @@ export default function Tools() {
           <ArrowRight size={16} />
         </Link>
       </div>
+      <section aria-labelledby="share" className="mb-10 rounded-2xl bg-sand p-6">
+        <h2 id="share" className="text-xl font-semibold">
+          Share securely
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Encrypted in your browser. Links expire and we cannot read them.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {[
+            ["secret-share", "One-time secret", "A password or key that opens once."],
+            ["pastebin", "Encrypted pastebin", "Text with an expiring link."],
+            ["send-file", "Send a file", "Up to 10 MB, deleted after download."],
+          ].map(([slug, name, text]) => (
+            <Link key={slug} href={"/tools/" + slug} className="rounded-xl bg-white p-4 hover:text-accent">
+              <span className="font-semibold">{name}</span>
+              <span className="mt-1 block text-sm text-muted">{text}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
       <Directory />
       <Link
         href="/guides"
