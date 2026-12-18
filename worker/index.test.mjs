@@ -262,6 +262,13 @@ test("http and www requests redirect to the canonical https origin", async () =>
     assert.equal(r.status, status, from);
     assert.equal(r.headers.get("location"), "https://openduty.com/tools?a=1");
   }
+  const visitor = await worker.fetch(
+    new Request("https://openduty.com/tools", {
+      headers: { "cf-visitor": '{"scheme":"http"}' },
+    }),
+    {},
+  );
+  assert.equal(visitor.status, 301);
   const post = await go("https://www.openduty.com/api/tools/tls", "POST");
   assert.equal(post.status, 308);
   assert.equal(post.headers.get("location"), "https://openduty.com/api/tools/tls");

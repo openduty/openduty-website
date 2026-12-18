@@ -170,9 +170,13 @@ async function check(host, input, signal, browser, resolver) {
 const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const plain =
+      url.protocol === "http:" ||
+      request.headers.get("x-forwarded-proto") === "http" ||
+      /"scheme":\s*"http"/.test(request.headers.get("cf-visitor") ?? "");
     if (
       ["openduty.com", "www.openduty.com"].includes(url.hostname) &&
-      (url.hostname === "www.openduty.com" || url.protocol === "http:")
+      (url.hostname === "www.openduty.com" || plain)
     ) {
       const safe = ["GET", "HEAD"].includes(request.method);
       if (url.hostname !== "openduty.com" || safe)
