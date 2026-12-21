@@ -46,9 +46,10 @@ export function Header() {
     <header className="border-b border-line bg-white">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Logo />
-        <div className="links flex items-center gap-8 text-sm font-medium">
+        <div className="links flex flex-wrap items-center gap-8 text-sm font-medium">
           <Link href="/features">Features</Link>
           <Link href="/tools">Free tools</Link>
+          <a href="/status">Status</a>
           <Link href="/#self-host">Self-host</Link>
           <Link href="/#pricing">Pricing</Link>
           <a href={DOCS} className="flex items-center gap-1">

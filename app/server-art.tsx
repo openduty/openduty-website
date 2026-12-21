@@ -1,4 +1,4 @@
-import { Bell, Globe, Check, AlertTriangle } from "lucide-react";
+import { Bell, Globe, Check } from "lucide-react";
 
 function Unit({ y, active = false }: { y: number; active?: boolean }) {
   return (
@@ -56,7 +56,7 @@ function Unit({ y, active = false }: { y: number; active?: boolean }) {
   );
 }
 
-export function ServerArt({ failed }: { failed: boolean }) {
+export function ServerArt() {
   return (
     <svg aria-hidden="true" viewBox="0 0 600 460" className="art" fill="none">
       <defs>
@@ -104,26 +104,6 @@ export function ServerArt({ failed }: { failed: boolean }) {
         strokeWidth="1.7"
         d="M92 139v59l108 56M506 96v65l-113 59M392 252l119 62v-57M207 293l-97 51"
       />
-      <g strokeWidth="6" strokeLinecap="round">
-        <path
-          className="packet probe"
-          pathLength="1"
-          d="M92 159v39l108 56"
-          stroke="#1555ed"
-        />
-        <path
-          className="packet result"
-          pathLength="1"
-          d="M393 220l113-59v-38"
-          stroke={failed ? "#090b10" : "#1555ed"}
-        />
-        <path
-          className="packet page"
-          pathLength="1"
-          d="M392 252l119 62"
-          stroke="#1555ed"
-        />
-      </g>
       <path
         d="m153 323 147-77 147 77-147 82Z"
         fill="#3f5d84"
@@ -139,8 +119,6 @@ export function ServerArt({ failed }: { failed: boolean }) {
         strokeDasharray="4 4"
       />
       <path
-        className="heartbeat"
-        pathLength="1"
         d="m239 158 37-19 -16-23 74 28 -21-27 46-24"
         stroke="#1555ed"
         strokeWidth="9"
@@ -150,12 +128,7 @@ export function ServerArt({ failed }: { failed: boolean }) {
       {(
         [
           [92, 126, Globe, "#243e63"],
-          [
-            506,
-            91,
-            failed ? AlertTriangle : Check,
-            failed ? "#090b10" : "#1555ed",
-          ],
+          [506, 91, Check, "#1555ed"],
           [511, 279, Bell, "#1555ed"],
         ] as const
       ).map(([x, y, Icon, color]) => (
@@ -168,15 +141,7 @@ export function ServerArt({ failed }: { failed: boolean }) {
             strokeWidth="1.6"
           />
           <circle r="32" fill="white" stroke="#090b10" strokeWidth="1.6" />
-          <circle
-            className={`halo node-${x}`}
-            r="32"
-            stroke={color}
-            strokeWidth="3"
-            opacity="0"
-          />
           <Icon
-            className={`symbol node-${x}`}
             x="-16"
             y="-16"
             size={32}

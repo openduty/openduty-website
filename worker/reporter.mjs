@@ -24,6 +24,11 @@ function state(s) {
 function badge(status) {
   return `<strong data-state="${escape(status)}">${escape(status || "unknown").replaceAll("_", " ")}</strong>`;
 }
+function label(s) {
+  return ["openai-api", "anthropic-api"].includes(s.service)
+    ? s.name + " (status page reachability only)"
+    : s.name;
+}
 function list(services, embed) {
   if (!services.length) return "<p>No published measurements yet.</p>";
   const priority = (s) => ({ operational: 2, unknown: 1 })[state(s)] ?? 0;
@@ -33,7 +38,7 @@ function list(services, embed) {
   return rows
     .map(
       (s) =>
-        `<a class="row" href="/status/${s.service}" target="_top"><b>${escape(s.name)}</b>${badge(state(s))}<span>${percent(s.uptime_24h)} <small>24h</small></span><small>${time(s.checked_at)}</small></a>`,
+        `<a class="row" href="/status/${s.service}" target="_top"><b>${escape(label(s))}</b>${badge(state(s))}<span>${percent(s.uptime_24h)} <small>24h</small></span><small>${time(s.checked_at)}</small></a>`,
     )
     .join("");
 }
@@ -179,7 +184,7 @@ export async function reporter(
     const data = await response.json();
     return html(
       path,
-      id ? data.name + " status" : "Public outage report",
+      id ? label(data) + " status" : "Public outage report",
       (id
         ? detail(data)
         : (embed
