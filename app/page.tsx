@@ -5,7 +5,7 @@ import { ArrowRight, Terminal } from "lucide-react";
 import { catalog } from "./features/catalog";
 import { APP, GITHUB, DOCS, Button } from "./site";
 import { Checker } from "./tools/checker";
-import { IncidentDemo } from "./preview";
+import { ServerArt } from "./server-art";
 import { canonical } from "./seo";
 
 export const metadata = {
@@ -78,7 +78,7 @@ export default function Home() {
     <>
       <main>
         <div className="mx-auto max-w-6xl px-6 pb-16">
-          <IncidentDemo>
+          <section className="hero">
             <div>
               <a
                 href={GITHUB}
@@ -106,7 +106,20 @@ export default function Home() {
                 </Button>
               </div>
             </div>
-          </IncidentDemo>
+            <ServerArt />
+          </section>
+          <iframe
+            src="/status/embed"
+            title="Public outage report"
+            height="340"
+            className="block w-full rounded-2xl border-0"
+          />
+          <a
+            href="/status"
+            className="mt-3 inline-flex items-center gap-2 font-medium text-accent hover:underline"
+          >
+            View full outage report <ArrowRight size={16} />
+          </a>
           <CloudActivity />
           <LiveStatus />
           <section className="mt-16">
