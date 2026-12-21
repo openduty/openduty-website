@@ -1,3 +1,4 @@
+import { reporter } from "./reporter.mjs";
 import { activity } from "./activity.mjs";
 import { status } from "./status.mjs";
 import { share } from "./share.mjs";
@@ -210,6 +211,10 @@ const worker = {
     const path = url.pathname;
     if (path === "/pricing" || path === "/pricing/")
       return Response.redirect("https://openduty.com/#pricing", 301);
+    if (path === "/status" || path.startsWith("/status/") || path.startsWith("/api/public/reporter")) {
+      const response = await reporter(request);
+      return request.method === "HEAD" ? new Response(null, response) : response;
+    }
     if (path === "/api/activity") return activity(request, env);
     if (path === "/api/status") return status(request, env);
     if (path === "/api/paste" || path === "/api/upload" || path.startsWith("/api/share"))
