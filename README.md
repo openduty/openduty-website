@@ -232,3 +232,9 @@ POST a raw body with Content-Length. Use `/api/paste` for UTF-8 text up to 512 K
 `GET /api/activity` provides the homepage with the number of check results recorded in the last 24 hours, the current number of enabled monitors and a UTC measurement timestamp. Each reporting agent contributes its own results. The website Worker needs the encrypted `ACTIVITY_TOKEN` secret. The upstream service caches counts for a minute and the edge caches public responses for 15 seconds. The homepage refreshes once per minute while visible and hides the panel if the service is unavailable.
 
 `GET /api/status` measures openduty.com from each configured regional probe for the homepage: HTTP status, time to first byte and certificate days remaining. It needs `REGIONAL_PROBES`, caches for 60 seconds at the edge so visitors never trigger probe calls, and the homepage hides the panel if no probe responds.
+
+### Public outage reporter
+
+The Worker serves HTML at [Service status](https://openduty.com/status), `/status/{slug}` and `/status/methodology`. The homepage embeds the first four services, prioritizing disruptions. No JavaScript or visitor-triggered checks are needed.
+
+The Worker reads only the public core endpoints on app.openduty.com and caches successful JSON for 60 seconds. Check `/api/public/reporter.json` and `/api/public/reporter/google.json` on core before rolling out the same paths on the apex. Configure the dedicated reporter organization and provision approved endpoints in core first. Missing upstream data produces an unavailable report. The website's free-tool probes and their credentials are separate.

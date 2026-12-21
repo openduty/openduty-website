@@ -3,6 +3,8 @@ import { readFileSync, existsSync } from "node:fs";
 import domino from "@mixmark-io/domino";
 import tools from "../app/tools/catalog.json" with { type: "json" };
 
+import { reporter } from "../worker/reporter.mjs";
+
 const origin = "https://openduty.com";
 const paths = new Map();
 const urls = [
@@ -63,6 +65,18 @@ for (const url of urls) {
   paths.set(pathname, doc);
 }
 assert.equal(paths.size, urls.length);
+const methodology = await reporter(new Request(origin + "/status/methodology"));
+paths.set(
+  "/status/methodology",
+  domino.createDocument(await methodology.text()),
+);
+const report = await reporter(
+  new Request(origin + "/status"),
+  async () => Response.json({ services: [] }),
+  null,
+);
+assert.equal(report.status, 200);
+paths.set("/status", domino.createDocument(await report.text()));
 for (const [path, page] of paths) {
   for (const a of page.querySelectorAll("a[href]")) {
     const to = new URL(a.getAttribute("href"), origin + path);
